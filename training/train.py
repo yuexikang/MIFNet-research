@@ -61,6 +61,7 @@ default_train_conf = {
     "test_every_epoch": 1,  # interval for evaluation on the test benchmarks
     "keep_last_checkpoints": 10,  # keep only the last X checkpoints
     "load_experiment": None,  # initialize the model from a previous experiment
+    "init_weights": None,  # optional checkpoint used to initialize matching layers
     "median_metrics": [],  # add the median of some metrics
     "recall_metrics": {},  # add the recall of some metrics
     "pr_metrics": {},  # add pr curves, set labels/predictions/mask keys
@@ -70,6 +71,11 @@ default_train_conf = {
     "clip_grad": None,
     "pr_curves": {},
     "plot": None,
+    "progress_bar": True,
+    "visualization": {
+        "enabled": False,
+        "max_matches": 200,
+    },
     "submodules": [],
 }
 default_train_conf = OmegaConf.create(default_train_conf)
@@ -84,9 +90,15 @@ def do_evaluation(model, loader, device, loss_fn, conf, pbar=True):
     if conf.plot is not None:
         n, plot_fn = conf.plot
         plot_ids = np.random.choice(len(loader), min(len(loader), n), replace=False)
-    for i, data in enumerate(
-        tqdm(loader, desc="Evaluation", ascii=True, disable=not pbar)
-    ):
+    progress = tqdm(
+        loader,
+        desc="Validation",
+        ascii=True,
+        dynamic_ncols=True,
+        disable=not pbar,
+        leave=True,
+    )
+    for i, data in enumerate(progress):
         data = batch_to_device(data, device, non_blocking=True)
         with torch.no_grad():
             pred = model(data)
@@ -116,6 +128,15 @@ def do_evaluation(model, loader, device, loss_fn, conf, pbar=True):
             if k in conf.recall_metrics.keys():
                 q = conf.recall_metrics[k]
                 results[k + f"_recall{int(q)}"].update(v)
+        if pbar:
+            postfix = {}
+            if "loss/total" in results:
+                postfix["loss"] = f"{results['loss/total'].compute():.4f}"
+            if "accuracy" in results:
+                postfix["acc"] = f"{results['accuracy'].compute():.3f}"
+            if "match_recall" in results:
+                postfix["recall"] = f"{results['match_recall'].compute():.3f}"
+            progress.set_postfix(postfix, refresh=False)
         del numbers
     results = {k: results[k].compute() for k in results}
     return results, {k: v.compute() for k, v in pr_metrics.items()}, figures
@@ -196,10 +217,18 @@ def training(rank, conf, output_dir, args):
         epoch = init_cp["epoch"] + 1
 
         # get the best loss or eval metric from the previous best checkpoint
-        best_cp = get_best_checkpoint(args.experiment)
-        best_cp = torch.load(str(best_cp), map_location="cpu")
-        best_eval = best_cp["eval"][conf.train.best_key]
-        del best_cp
+        try:
+            best_cp = get_best_checkpoint(args.experiment)
+            best_cp = torch.load(str(best_cp), map_location="cpu")
+            best_eval = best_cp["eval"][conf.train.best_key]
+            del best_cp
+        except (AssertionError, FileNotFoundError, KeyError):
+            best_eval = init_cp.get("eval", {}).get(conf.train.best_key, float("inf"))
+            logger.warning(
+                "No valid checkpoint_best.tar found for %s; resume with best_eval=%s.",
+                args.experiment,
+                best_eval,
+            )
     else:
         # we start a new, fresh training
         conf.train = OmegaConf.merge(default_train_conf, conf.train)
@@ -226,6 +255,7 @@ def training(rank, conf, output_dir, args):
     set_seed(conf.train.seed)
     if rank == 0:
         writer = SummaryWriter(log_dir=str(output_dir))
+    wandb_run = None
 
     data_conf = copy.deepcopy(conf.data)
     if args.distributed:
@@ -270,14 +300,76 @@ def training(rank, conf, output_dir, args):
         logger.info("Data in overfitting mode")
         assert not args.distributed
         train_loader = dataset.get_overfit_loader("train")
-        val_loader = val_dataset.get_overfit_loader("train")
+        val_loader = val_dataset.get_overfit_loader("val")
         
     else:
         train_loader = dataset.get_data_loader("train", distributed=args.distributed)
-        val_loader = val_dataset.get_data_loader("train")
+        val_loader = val_dataset.get_data_loader("val")
     if rank == 0:
         logger.info(f"Training loader has {len(train_loader)} batches")
         logger.info(f"Validation loader has {len(val_loader)} batches")
+        if args.wandb:
+            try:
+                import wandb
+            except ImportError as exc:
+                raise ImportError(
+                    "wandb is not installed in this environment. "
+                    "Install it or run without --wandb."
+                ) from exc
+            wandb_run = wandb.init(
+                project=args.wandb_project,
+                entity=args.wandb_entity,
+                group=args.wandb_group,
+                name=args.wandb_name or args.experiment,
+                dir=str(output_dir),
+                mode=args.wandb_mode,
+                config=OmegaConf.to_container(conf, resolve=False),
+            )
+
+    def wandb_log(payload, step):
+        if wandb_run is not None and payload:
+            wandb_run.log(payload, step=int(step))
+
+    last_visualization_step = None
+
+    def save_validation_visualization(step):
+        nonlocal last_visualization_step
+        if rank != 0 or not conf.train.visualization.enabled:
+            return
+        if last_visualization_step == int(step):
+            return
+        from training.visualization.mifnet import capture_mifnet_visuals, save_mifnet_visuals
+
+        sample = next(iter(val_loader))
+        sample = batch_to_device(sample, device, non_blocking=True)
+        pred, captured = capture_mifnet_visuals(model, sample)
+        vis_dir = output_dir / "visualizations" / f"iter_{int(step):08d}"
+        panels, paths = save_mifnet_visuals(
+            sample,
+            pred,
+            captured,
+            vis_dir,
+            max_matches=int(conf.train.visualization.max_matches),
+        )
+        logger.info("Saved validation visualizations to %s", vis_dir)
+        last_visualization_step = int(step)
+        if wandb_run is not None:
+            try:
+                import cv2
+                import wandb
+
+                wandb_run.log(
+                    {
+                        f"visualizations/{name}": wandb.Image(
+                            cv2.cvtColor(panel, cv2.COLOR_BGR2RGB),
+                            caption=str(paths[name]),
+                        )
+                        for name, panel in panels.items()
+                    },
+                    step=int(step),
+                )
+            except Exception as exc:
+                logger.warning("Skipping W&B visualization logging: %s", exc)
 
     # interrupts are caught and delayed for graceful termination
     def sigint_handler(signal, frame):
@@ -289,19 +381,23 @@ def training(rank, conf, output_dir, args):
 
     stop = False
     signal.signal(signal.SIGINT, sigint_handler)
+    logger.info("Initializing model %s", conf.model.name)
     model = get_model(conf.model.name)(conf.model).to(device)
+    logger.info("Model initialized and moved to %s", device)
     if args.compile:
         model = torch.compile(model, mode=args.compile)
     loss_fn = model.loss
     if init_cp is not None:
         model.load_state_dict(init_cp["model"], strict=False)
 
-   
-    load_direct = True
-    if load_direct:
-        import os
-        ckpt_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '../',  'checkpoints', "superpoint_lightglue.pth"))
-        checkpoint = torch.load(ckpt_path)
+    init_weights = conf.train.get("init_weights", None)
+    if init_weights:
+        ckpt_path = Path(init_weights).expanduser()
+        if not ckpt_path.is_absolute():
+            ckpt_path = Path(__file__).resolve().parents[1] / ckpt_path
+        checkpoint = torch.load(str(ckpt_path), map_location="cpu")
+        if isinstance(checkpoint, dict) and "model" in checkpoint:
+            checkpoint = checkpoint["model"]
         
         for i in range(9):
                 pattern = f"self_attn.{i}", f"matcher.transformers.{i}.self_attn"
@@ -439,8 +535,17 @@ def training(rank, conf, output_dir, args):
                     getattr(loader.dataset, conf.train.dataset_callback_fn)(
                         conf.train.seed + epoch
                     )
-        # 开始真正模型训练
-        for it, data in enumerate(train_loader):
+        train_progress = tqdm(
+            train_loader,
+            desc=f"Train {epoch + 1}/{conf.train.epochs}",
+            ascii=True,
+            dynamic_ncols=True,
+            disable=rank != 0 or not conf.train.progress_bar,
+            leave=True,
+        )
+        for it, data in enumerate(train_progress):
+            # data 是 manifest 样本经 collate 后的嵌套字典：
+            # view{0,1}["image"]: [B,3,H,W]；H_0to1: [B,3,3]。
             tot_it = (len(train_loader) * epoch + it) * (
                 args.n_gpus if args.distributed else 1
             )
@@ -453,10 +558,13 @@ def training(rank, conf, output_dir, args):
             optimizer.zero_grad()
             
             with autocast(enabled=args.mixed_precision is not None, dtype=mp_dtype):
+                # 将字典内所有 Tensor 搬到 GPU；字符串路径等元数据保持在 CPU。
                 data = batch_to_device(data, device, non_blocking=True)
+                # TwoViewPipeline 完成 XFeat、DIFT、MIFNet，返回匹配和各层分配矩阵。
                 pred = model(data)
-                # 在混合精度下进行反向传播
+                # loss_fn 会先用 H_0to1 生成关键点 GT，再计算匹配 NLL 和语义聚类损失。
                 losses, _ = loss_fn(pred, data)
+                # losses["total"]: [B]，对 batch 求均值后才进行反向传播。
                 loss = torch.mean(losses["total"])
                
             if torch.isnan(loss).any():
@@ -504,6 +612,17 @@ def training(rank, conf, output_dir, args):
                 if rank == 0:
                     logger.warning(f"Skip iteration {it} due to detach.")
 
+            if rank == 0 and conf.train.progress_bar:
+                train_progress.set_postfix(
+                    {
+                        "loss": f"{loss.detach().item():.4f}",
+                        "last": f"{torch.mean(losses['last']).detach().item():.4f}",
+                        "lr": f"{optimizer.param_groups[0]['lr']:.2e}",
+                        "step": f"{it + 1}/{len(train_loader)}",
+                    },
+                    refresh=False,
+                )
+
             if args.profile:
                 prof.step()
 
@@ -528,6 +647,14 @@ def training(rank, conf, output_dir, args):
                         "training/lr", optimizer.param_groups[0]["lr"], tot_n_samples
                     )
                     writer.add_scalar("training/epoch", epoch, tot_n_samples)
+                    wandb_log(
+                        {
+                            **{f"train/loss/{k}": v for k, v in losses.items()},
+                            "train/lr": optimizer.param_groups[0]["lr"],
+                            "train/epoch": epoch,
+                        },
+                        tot_n_samples,
+                    )
 
             if conf.train.log_grad_every_iter is not None:
                 if it % conf.train.log_grad_every_iter == 0:
@@ -561,7 +688,7 @@ def training(rank, conf, output_dir, args):
                         device,
                         loss_fn,
                         conf.train,
-                        pbar=(rank == -1),
+                        pbar=(rank == 0),
                     )
 
                 if rank == 0:
@@ -576,6 +703,14 @@ def training(rank, conf, output_dir, args):
                             writer.add_scalars(f"figure/val/{k}", v, tot_n_samples)
                         else:
                             writer.add_scalar("val/" + k, v, tot_n_samples)
+                    wandb_val = {}
+                    for k, v in results.items():
+                        if isinstance(v, dict):
+                            for kk, vv in v.items():
+                                wandb_val[f"val/{k}/{kk}"] = float(vv)
+                        elif isinstance(v, (float, int, np.floating, np.integer)):
+                            wandb_val[f"val/{k}"] = float(v)
+                    wandb_log(wandb_val, tot_n_samples)
                     for k, v in pr_metrics.items():
                         writer.add_pr_curve("val/" + k, *v, tot_n_samples)
                     # @TODO: optional always save checkpoint
@@ -604,6 +739,7 @@ def training(rank, conf, output_dir, args):
                                     f"figures/{i}_{name}", fig, tot_n_samples
                                 )
                 torch.cuda.empty_cache()  # should be cleared at the first iter
+                save_validation_visualization(tot_n_samples)
 
             if (tot_it % conf.train.save_every_iter == 0 and tot_it > 0) and rank == 0:
                 if results is None:
@@ -613,9 +749,10 @@ def training(rank, conf, output_dir, args):
                         device,
                         loss_fn,
                         conf.train,
-                        pbar=(rank == -1),
+                        pbar=(rank == 0),
                     )
                     best_eval = results[conf.train.best_key]
+                save_validation_visualization(tot_n_samples)
                 best_eval = save_experiment(
                     model,
                     optimizer,
@@ -633,6 +770,8 @@ def training(rank, conf, output_dir, args):
 
             if stop:
                 break
+
+        train_progress.close()
 
         if rank == 0:
             best_eval = save_experiment(
@@ -655,6 +794,8 @@ def training(rank, conf, output_dir, args):
     logger.info(f"Finished training on process {rank}.")
     if rank == 0:
         writer.close()
+        if wandb_run is not None:
+            wandb_run.finish()
 
 
 def main_worker(rank, conf, output_dir, args):
@@ -693,6 +834,17 @@ if __name__ == "__main__":
     parser.add_argument("--log_it", "--log_it", action="store_true")
     parser.add_argument("--no_eval_0", action="store_true")
     parser.add_argument("--run_benchmarks", action="store_true")
+    parser.add_argument("--wandb", action="store_true")
+    parser.add_argument("--wandb_project", type=str, default="mifnet")
+    parser.add_argument("--wandb_entity", type=str, default=None)
+    parser.add_argument("--wandb_group", type=str, default=None)
+    parser.add_argument("--wandb_name", type=str, default=None)
+    parser.add_argument(
+        "--wandb_mode",
+        type=str,
+        default="online",
+        choices=["online", "offline", "disabled"],
+    )
     parser.add_argument("dotlist", nargs="*")
     args = parser.parse_intermixed_args()
 

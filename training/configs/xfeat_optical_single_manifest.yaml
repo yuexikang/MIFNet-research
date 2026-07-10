@@ -1,0 +1,67 @@
+data:
+    name: manifest_single_homography
+    train_manifest: /home/disk1/Data/remote_archive/manifests/train_optical_single_images.jsonl
+    val_manifest: /home/disk1/Data/remote_archive/manifests/val_optical_single_images.jsonl
+    batch_size: 1
+    num_workers: 0
+    shuffle_training: true
+    homography:
+        difficulty: 1.0
+        max_angle: 180
+        patch_shape: [768, 768]
+    photometric:
+        name: bright_dark
+
+data_val:
+    name: manifest_single_homography
+    train_manifest: /home/disk1/Data/remote_archive/manifests/train_optical_single_images.jsonl
+    val_manifest: /home/disk1/Data/remote_archive/manifests/val_optical_single_images.jsonl
+    batch_size: 1
+    num_workers: 0
+    shuffle_training: false
+    homography:
+        difficulty: 1.0
+        max_angle: 180
+        patch_shape: [768, 768]
+    photometric:
+        name: bright_dark
+
+model:
+    name: two_view_pipeline
+    extractor:
+        name: extractors.xfeat
+        max_num_keypoints: 512
+        force_num_keypoints: true
+        detection_threshold: 0.01
+        nms_radius: 5
+        trainable: false
+    ground_truth:
+        name: matchers.homography_matcher
+        th_positive: 3
+        th_negative: 3
+    matcher:
+        name: matchers.mifnet
+        filter_threshold: 0.1
+        flash: false
+        checkpointed: true
+        input_dim: 64
+    sd_feature:
+        img_size: 768
+        t: 0
+        up_ft_index: 1
+        ensemble_size: 1
+
+train:
+    seed: 0
+    epochs: 10
+    log_every_iter: 20
+    eval_every_iter: 200
+    save_every_iter: 200
+    lr: 2e-4
+    init_weights: /home/disk1/MIFNet/checkpoints/superpoint_lightglue.pth
+    lr_schedule:
+        start: 5
+        type: exp
+        on_epoch: true
+        exp_div_10: 10
+    plot: null

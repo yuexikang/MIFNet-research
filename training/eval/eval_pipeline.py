@@ -86,7 +86,9 @@ class EvalPipeline:
 
         f = {}
         if not exists_eval(experiment_dir) or overwrite_eval or overwrite:
-            s, f, r = self.run_eval(self.get_dataloader(), pred_file)
+            s, f, r = self.run_eval(
+                self.get_dataloader(self.conf.get("data", None)), pred_file
+            )
             save_eval(experiment_dir, s, f, r)
         s, r = load_eval(experiment_dir)
         return s, f, r

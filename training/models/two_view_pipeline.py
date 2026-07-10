@@ -74,6 +74,7 @@ class TwoViewPipeline(BaseModel):
 
 
     def extract_view(self, data, i):
+        """对一个 view 运行 XFeat：image [B,3,H,W] -> kp [B,N,2], desc [B,N,64]。"""
         data_i = data[f"view{i}"]
         pred_i = data_i.get("cache", {})
         skip_extract = len(pred_i) > 0 and self.conf.allow_no_extract
@@ -91,17 +92,27 @@ class TwoViewPipeline(BaseModel):
         return pred_i
     
     def ex_sdfeature_view(self, data, pred_ex, i):
+        """在 XFeat 关键点处采样 DIFT：输出 relation [B,N,1280]。"""
         data_i = data[f"view{i}"]
         pred_i = data_i.get("cache", {})
         keypoint_i = pred_ex["keypoints"]
         pred_i = {**pred_i, **self.sd_feature.extract_feature(data_i, keypoint_i)}
+        if self.sd_feature.capture_visuals:
+            pred_i["dift_feature_map"] = self.sd_feature.last_feature_maps
         return pred_i
 
     def _forward(self, data):
+        """训练主干的数据编排入口。
+
+        输入：view0/view1 图像与 H_0to1；输出：XFeat 特征、DIFT 关系特征和 MIFNet 匹配。
+        变量后缀 0/1 始终分别对应 image0/image1。
+        """
+        # 阶段 1：两张图独立提取 XFeat 几何分支。
         pred0 = self.extract_view(data, "0")
         pred1 = self.extract_view(data, "1")
         
         if (self.extract_re):
+            # 阶段 2：两张图独立跑 Stable Diffusion，并在相同关键点位置采样语义特征。
             extract0 = self.ex_sdfeature_view(data, pred0, "0")
             extract1 = self.ex_sdfeature_view(data, pred1, "1")
             pred = {
@@ -110,15 +121,16 @@ class TwoViewPipeline(BaseModel):
                 **{k + "0": v for k, v in extract0.items()},
                 **{k + "1": v for k, v in extract1.items()},
             }
-            # pred["descriptors0"] = torch.cat([pred["descriptors0"], pred["relation0"]], dim=-1)
-            # pred["descriptors1"] = torch.cat([pred["descriptors1"], pred["relation1"]], dim=-1)
+            # 此时 pred 的核心形状：
+            # keypoints{0,1} [B,N,2]；descriptors{0,1} [B,N,64]；
+            # relation{0,1} [B,N,1280]。几何与语义分支不会直接 concat，而在 MIFNet 内投影后相加。
             
         else:
             pred = {
                 **{k + "0": v for k, v in pred0.items()},
                 **{k + "1": v for k, v in pred1.items()},
             }
-        # keypoint [18,512,2]; des [18,512,256]; score [18,512]
+        # 阶段 3：MIFNet 做语义聚合、几何语义融合、图注意力和双向匹配分配。
         if self.conf.matcher.name:
             pred = {**pred, **self.matcher({**data, **pred})}
         if self.conf.filter.name:
@@ -132,14 +144,14 @@ class TwoViewPipeline(BaseModel):
         return pred
 
     def loss(self, pred, data):
-       
-        
+        """先由 H_0to1 生成关键点监督，再汇总 matcher 等组件的 loss。"""
         losses = {}
         metrics = {}
         total = 0
 
         # get labels
         if self.conf.ground_truth.name and not self.conf.run_gt_in_forward:
+            # 生成 gt_assignment [B,N0,N1]、gt_matches0 [B,N0]、gt_matches1 [B,N1]。
             gt_pred = self.ground_truth({**data, **pred})
             pred.update({f"gt_{k}": v for k, v in gt_pred.items()})
 
@@ -171,15 +183,21 @@ class sd_feature_extractor:
         self.config = config
         self.gmm_cluster_ = True
         self.feature_dim = feature_dim
+        self.capture_visuals = False
+        self.last_feature_maps = None
 
         
     def extract_feature(self, image_list, keypoint_list):
         """
-        deal the sd_feature
-        input: image_list:['image':[18, 3, 768, 768], 'H_', 'coords', 'image_size'] , (keypoint_list: [18, 300, 2])
+        DIFT 稠密语义图 -> 关键点语义描述子。
+
+        输入 image_list["image"]: [B,3,H,W]；keypoint_list: [B,N,2]。
+        Stable Diffusion 每次处理一张图，输出 feat: [1,1280,96,96]；
+        在 N 个关键点处 grid_sample 后得到 relation: [B,N,1280]。
         """
         # stable diffusion接口好像只能处理一张图片单次
         des_list = []
+        feature_maps = []
         class_labels = []
         center_list = []
         for index in range(image_list['image'].shape[0]):
@@ -198,16 +216,18 @@ class sd_feature_extractor:
             coord_norm_q= (coord_query - c) / c # -1:1, [1,780,2] 
             coord_norm_q = coord_norm_q.unsqueeze(0) 
             
-            # fea:([1, 640, 96, 96]) 
+            # DIFT 的 up_ft_index=1 在当前 SD v2.1 实现中输出 [1,1280,96,96]。
             feat = self.dift.forward(img_normalized,
                                     img_size=(self.config['img_size'], self.config['img_size']),
                                     t=self.config['t'],
                                     up_ft_index=self.config['up_ft_index'],
                                     ensemble_size=self.config['ensemble_size'])
-            feat = feat
-            feat_q = F.grid_sample(feat, coord_norm_q.unsqueeze(2)).squeeze(-1) #([1, 640, 96, 96])
-            feat_q = feat_q.transpose(1, 2) #[1, 780, 640]),每个点是640维
-            #desc_q = feat_q.squeeze(0).detach().cpu().numpy() #[780,640]
+            if self.capture_visuals:
+                feature_maps.append(feat.detach())
+            feat_q = F.grid_sample(
+                feat, coord_norm_q.unsqueeze(2), align_corners=False
+            ).squeeze(-1)  # [1,1280,N]
+            feat_q = feat_q.transpose(1, 2)  # [1,N,1280]
             des_list.append(feat_q)
             if (self.gmm_cluster_ == False):
                 # feat_q: [1, 512,1280]
@@ -220,10 +240,13 @@ class sd_feature_extractor:
                 
            
         concatenated_tensor = torch.cat(des_list, dim=0)
+        self.last_feature_maps = (
+            torch.cat(feature_maps, dim=0) if self.capture_visuals else None
+        )
         # concat_sem_labels: [4, 512]; concat_sem_centers: [4, 5, 256]
        
        
-        # shape :[4,300,640]
+        # 沿 batch 拼接所有单图结果：[B,N,1280]。
         predict = {"relation": concatenated_tensor,
                   }
         return predict

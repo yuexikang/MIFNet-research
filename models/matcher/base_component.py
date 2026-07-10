@@ -26,6 +26,7 @@ def apply_cached_rotary_emb(freqs: torch.Tensor, t: torch.Tensor) -> torch.Tenso
 
 
 class LearnableFourierPositionalEncoding(nn.Module):
+    """把归一化关键点 [B,N,2] 编码为多头注意力使用的位置频率。"""
     def __init__(self, M: int, dim: int, F_dim: int = None, gamma: float = 1.0) -> None:
         super().__init__()
         F_dim = F_dim if F_dim is not None else dim
@@ -34,7 +35,7 @@ class LearnableFourierPositionalEncoding(nn.Module):
         nn.init.normal_(self.Wr.weight.data, mean=0, std=self.gamma**-2)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """encode position vector"""
+        """[B,N,2] -> [2,B,1,N,Dh]；首维分别存 cos 与 sin 系数。"""
         projected = self.Wr(x)
         cosines, sines = torch.cos(projected), torch.sin(projected)
         emb = torch.stack([cosines, sines], 0).unsqueeze(-3)
@@ -42,6 +43,7 @@ class LearnableFourierPositionalEncoding(nn.Module):
 
 
 class TokenConfidence(nn.Module):
+    """从每层描述子 [B,N,D] 预测关键点置信度 [B,N]。"""
     def __init__(self, dim: int) -> None:
         super().__init__()
         self.token = nn.Sequential(nn.Linear(dim, 1), nn.Sigmoid())
@@ -55,6 +57,7 @@ class TokenConfidence(nn.Module):
 
 
 class Attention(nn.Module):
+    """多头注意力内核；q/k/v 形状均为 [B,H,N,Dh]。"""
     def __init__(self, allow_flash: bool) -> None:
         super().__init__()
         if allow_flash and not FLASH_AVAILABLE:
@@ -96,6 +99,7 @@ class Attention(nn.Module):
 
 
 class SelfBlock(nn.Module):
+    """单张图内部的关键点 self-attention，输入输出均为 [B,N,D]。"""
     def __init__(
         self, embed_dim: int, num_heads: int, flash: bool = False, bias: bool = True
     ) -> None:
@@ -120,6 +124,7 @@ class SelfBlock(nn.Module):
         encoding: torch.Tensor,
         mask: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
+        # 线性层输出 [B,N,3D]，拆为 q/k/v 后各为 [B,H,N,Dh]。
         qkv = self.Wqkv(x)
         qkv = qkv.unflatten(-1, (self.num_heads, -1, 3)).transpose(1, 2)
         q, k, v = qkv[..., 0], qkv[..., 1], qkv[..., 2]
@@ -131,6 +136,7 @@ class SelfBlock(nn.Module):
 
 
 class CrossBlock(nn.Module):
+    """两张图之间的 cross-attention：[B,N0,D] <-> [B,N1,D]。"""
     def __init__(
         self, embed_dim: int, num_heads: int, flash: bool = False, bias: bool = True
     ) -> None:
@@ -159,6 +165,7 @@ class CrossBlock(nn.Module):
     def forward(
         self, x0: torch.Tensor, x1: torch.Tensor, mask: Optional[torch.Tensor] = None
     ) -> List[torch.Tensor]:
+        # 多头跨图相似度为 [B,H,N0,N1]，聚合后恢复 [B,N,D]。
         qk0, qk1 = self.map_(self.to_qk, x0, x1)
         v0, v1 = self.map_(self.to_v, x0, x1)
         qk0, qk1, v0, v1 = map(
@@ -189,6 +196,7 @@ class CrossBlock(nn.Module):
 
 
 class TransformerLayer(nn.Module):
+    """一层图匹配更新：两侧各做 self-attention，再做双向 cross-attention。"""
     def __init__(self, *args, **kwargs):
         super().__init__()
         self.self_attn = SelfBlock(*args, **kwargs)

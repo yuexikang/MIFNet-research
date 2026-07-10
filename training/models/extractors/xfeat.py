@@ -3,6 +3,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import time
 import numpy as np
+from pathlib import Path
 
 # from gluefactory.models.base_model import BaseModel
 from ..base_model import BaseModel
@@ -150,12 +151,13 @@ class XFeat(BaseModel):
         #     )
         #     self.load_state_dict(state_dict, strict=True)
         
-        state_dict = torch.load("/home/yepeng_liu/code_python/157_beifen/awesome-detector/glue-factory-main/pretrain_weight/xfeat.pt", map_location="cpu")
+        ckpt_path = Path(__file__).resolve().parents[3] / "checkpoints" / "xfeat.pt"
+        state_dict = torch.load(str(ckpt_path), map_location="cpu")
         self.load_state_dict(state_dict, strict=True)
         
 
     def preprocess_tensor(self, x):
-        """ Guarantee that image is divisible by 32 to avoid aliasing artifacts. """
+        """将 [B,C,H,W] 缩放到高宽均可被 32 整除，并返回坐标还原比例。"""
         if isinstance(x, np.ndarray) and len(x.shape) == 3:
             x = torch.tensor(x).permute(2,0,1)[None]
         x = x.float()
@@ -177,6 +179,12 @@ class XFeat(BaseModel):
         return x.permute(0, 1, 4, 2, 3).reshape(B, -1, H//ws, W//ws)
     
     def extract_raw_map(self, x):
+        """提取 XFeat 的稠密特征、关键点 logits 和可靠度图。
+
+        输入 x: [B,3,H32,W32]，内部先转灰度 [B,1,H32,W32]。
+        输出 feats: [B,64,H32/8,W32/8]；keypoints: [B,65,H32/8,W32/8]；
+        heatmap: [B,1,H32/8,W32/8]。
+        """
         with torch.no_grad():
             x = x.mean(dim=1, keepdim = True)
             x = self.norm(x)
@@ -222,25 +230,32 @@ class XFeat(BaseModel):
         return pos
     
     def _forward(self, data):
-        
+        """图像 -> 固定数量的稀疏几何关键点和描述子。
+
+        当前 MRSI 配置下：
+        - 输入 data["image"]: [B,3,H,W]，范围 [0,1]
+        - 输出 keypoints: [B,512,2]，每点为缩放图上的 [x,y]
+        - 输出 keypoint_scores: [B,512]
+        - 输出 descriptors: [B,512,64]，最后一维已做 L2 归一化
+        """
         image = data["image"] * 255
         x, rh1, rw1 = self.preprocess_tensor(image)
         B, _, _H1, _W1 = x.shape
         M1, K1, H1 = self.extract_raw_map(x)
         M1 = F.normalize(M1, dim=1)
 
-        #Convert logits to heatmap and extract kpts
+        # 65 类 logits 中前 64 类对应 8x8 cell 内位置，重排回全分辨率关键点热图。
         K1h = self.get_kpts_heatmap(K1)
         mkpts = self.NMS(K1h, threshold=0.05, kernel_size=self.conf["nms_radius"])
 
-        #Compute reliability scores
+        # 在候选点位置采样关键点概率与可靠度，二者相乘得到 [B,N候选] 分数。
         _nearest = InterpolateSparse2d('nearest')
         _bilinear = InterpolateSparse2d('bilinear')
         scores = (_nearest(K1h, mkpts, _H1, _W1) * _bilinear(H1, mkpts, _H1, _W1)).squeeze(-1)
         scores[torch.all(mkpts == 0, dim=-1)] = -1
 
         if self.conf["max_num_keypoints"] > 0:
-            #Select top-k features
+            # 按分数选择固定 top-k；本配置 k=512，便于后续 batch 堆叠。
             idxs = torch.argsort(-scores)
             mkpts_x  = torch.gather(mkpts[...,0], -1, idxs)[:, :self.conf["max_num_keypoints"]]
             mkpts_y  = torch.gather(mkpts[...,1], -1, idxs)[:, :self.conf["max_num_keypoints"]]
@@ -254,14 +269,14 @@ class XFeat(BaseModel):
             mkpts = torch.cat([mkpts_x[...,None], mkpts_y[...,None]], dim=-1)
             scores = torch.gather(scores, -1, idxs)
 
-        #Interpolate descriptors at kpts positions
+        # 从 1/8 稠密特征图采样每个关键点的 64 维几何描述子：[B,512,64]。
         _interpolator=InterpolateSparse2d('bicubic')
         feats = _interpolator(M1, mkpts, H = _H1, W = _W1)
 
         #L2-Normalize
         feats = F.normalize(feats, dim=-1)
 
-        #Correct kpt scale
+        # 将关键点从 32 对齐后的输入坐标还原到 ImagePreprocessor 的图像坐标。
         mkpts = mkpts * torch.tensor([rw1,rh1], device=mkpts.device).view(1, 1, -1)
 
         valid = scores > self.conf["detection_threshold"]
@@ -276,7 +291,7 @@ class XFeat(BaseModel):
         raise NotImplementedError
     
 # if __name__ == "__main__":
-#     image_path="/home/yepeng_liu/code_python/157_beifen/awesome-detector/glue-factory-main/assets/boat1.png"
+#     image_path="assets/boat1.png"
 #     import cv2
 #     data={}
 #     data["image"]=cv2.imread(image_path)
@@ -288,4 +303,3 @@ class XFeat(BaseModel):
 #     import pdb;pdb.set_trace()
 #     pred=xfeat._forward(data)
 #     print(pred["keypoints"].shape)
-    

@@ -108,6 +108,11 @@ def gt_matches_from_pose_depth(
 
 @torch.no_grad()
 def gt_matches_from_homography(kp0, kp1, H, pos_th=3, neg_th=6, **kw):
+    """根据 H 建立关键点 GT。
+
+    kp0 [B,N0,2]、kp1 [B,N1,2]、H [B,3,3]；距离矩阵为 [B,N0,N1]。
+    返回 assignment [B,N0,N1]；matches 中 -1=明确未匹配，-2=距离模糊需忽略。
+    """
     if kp0.shape[1] == 0 or kp1.shape[1] == 0:
         b_size, n_kp0 = kp0.shape[:2]
         n_kp1 = kp1.shape[1]
@@ -117,10 +122,11 @@ def gt_matches_from_homography(kp0, kp1, H, pos_th=3, neg_th=6, **kw):
         m0 = -torch.ones_like(kp0[:, :, 0]).long()
         m1 = -torch.ones_like(kp1[:, :, 0]).long()
         return assignment, m0, m1
+    # 双向投影仍保持关键点形状：[B,N0,2] 与 [B,N1,2]。
     kp0_1 = warp_points_torch(kp0, H, inverse=False)
     kp1_0 = warp_points_torch(kp1, H, inverse=True)
 
-    # build a distance matrix of size [... x M x N]
+    # 每个 image0 点到每个 image1 点的双向重投影平方距离：[B,N0,N1]。
     dist0 = torch.sum((kp0_1.unsqueeze(-2) - kp1.unsqueeze(-3)) ** 2, -1)
     dist1 = torch.sum((kp0.unsqueeze(-2) - kp1_0.unsqueeze(-3)) ** 2, -1)
     dist = torch.max(dist0, dist1)
@@ -134,6 +140,7 @@ def gt_matches_from_homography(kp0, kp1, H, pos_th=3, neg_th=6, **kw):
     ismin1 = ismin0.clone()
     ismin0.scatter_(-1, min0.unsqueeze(-1), value=1)
     ismin1.scatter_(-2, min1.unsqueeze(-2), value=1)
+    # 正样本必须互为最近邻且误差小于正阈值。
     positive = ismin0 & ismin1 & (dist < pos_th**2)
 
     negative0 = dist0.min(-1).values > neg_th**2
@@ -150,6 +157,7 @@ def gt_matches_from_homography(kp0, kp1, H, pos_th=3, neg_th=6, **kw):
     m1 = torch.where(negative1, unmatched, m1)
 
     return {
+        # assignment 是 NLL 正样本掩码；matches 用于 accuracy/recall 等验证指标。
         "assignment": positive,
         "reward": reward,
         "matches0": m0,

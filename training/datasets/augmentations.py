@@ -237,8 +237,33 @@ class LGAugmentation(BaseAugmentation):
         ]
 
 
+class BrightDarkAugmentation(BaseAugmentation):
+    default_conf = {"p": 0.95}
+
+    def _init(self, conf):
+        self.transforms = [
+            A.RandomGamma(p=0.3, gamma_limit=(60, 160)),
+            A.RandomBrightnessContrast(
+                p=0.7,
+                brightness_limit=(-0.45, 0.45),
+                contrast_limit=(-0.35, 0.35),
+            ),
+            A.OneOf(
+                [
+                    A.Blur(blur_limit=(3, 9)),
+                    A.MotionBlur(blur_limit=(3, 25)),
+                    A.ISONoise(),
+                    A.ImageCompression(),
+                ],
+                p=0.15,
+            ),
+            A.CLAHE(p=0.15),
+        ]
+
+
 augmentations = {
     "dark": DarkAugmentation,
     "lg": LGAugmentation,
+    "bright_dark": BrightDarkAugmentation,
     "identity": IdentityAugmentation,
 }

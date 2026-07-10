@@ -45,7 +45,10 @@ def worker_init_fn(i):
 
 
 def collate(batch):
-    """Difference with PyTorch default_collate: it can stack of other objects."""
+    """把样本维堆叠成 batch 维，同时保留字符串和嵌套字典。
+
+    例如 [3,H,W] -> [B,3,H,W]、[3,3] -> [B,3,3]、路径 -> 长度 B 的列表。
+    """
     if not isinstance(batch, list):  # no batching
         return batch
     elem = batch[0]
@@ -153,7 +156,7 @@ class BaseDataset(metaclass=ABCMeta):
         raise NotImplementedError
 
     def get_data_loader(self, split, shuffle=None, pinned=False, distributed=False):
-        """Return a data loader for a given split."""
+        """构造 split 对应的 DataLoader；训练集 shuffle，验证/测试集保持顺序。"""
         assert split in ["train", "val", "test"]
         dataset = self.get_dataset(split)
         try:
@@ -168,18 +171,19 @@ class BaseDataset(metaclass=ABCMeta):
             sampler = None
             if shuffle is None:
                 shuffle = split == "train" and self.conf.shuffle_training
-        return DataLoader(
-            dataset,
-            batch_size=batch_size,
-            shuffle=shuffle,
-            sampler=sampler,
-            pin_memory=pinned,
-            collate_fn=collate,
-            num_workers=num_workers,
-            worker_init_fn=worker_init_fn,
-            prefetch_factor=self.conf.prefetch_factor,
-            drop_last=True if split == "train" else False,
-        )
+        kwargs = {
+            "batch_size": batch_size,
+            "shuffle": shuffle,
+            "sampler": sampler,
+            "pin_memory": pinned,
+            "collate_fn": collate,
+            "num_workers": num_workers,
+            "worker_init_fn": worker_init_fn,
+            "drop_last": True if split == "train" else False,
+        }
+        if num_workers > 0:
+            kwargs["prefetch_factor"] = self.conf.prefetch_factor
+        return DataLoader(dataset, **kwargs)
 
     def get_overfit_loader(self, split):
         """Return an overfit data loader.

@@ -1,0 +1,89 @@
+data:
+    name: manifest_homography
+    train_manifest: /home/disk1/Data/remote_archive/manifests/train_MRSI_expanded_gt.jsonl
+    batch_size: 2
+    num_workers: 0
+    shuffle_training: true
+    preprocessing:
+        resize: 768
+        side: long
+
+data_val:
+    name: manifest_homography
+    val_manifest: /home/disk1/Data/remote_archive/manifests/val_MRSI_proposed_gt.jsonl
+    batch_size: 2
+    num_workers: 0
+    shuffle_training: false
+    preprocessing:
+        resize: 768
+        side: long
+
+model:
+    name: two_view_pipeline
+    extractor:
+        name: extractors.xfeat
+        max_num_keypoints: 512
+        force_num_keypoints: true
+        detection_threshold: 0.01
+        nms_radius: 5
+        trainable: false
+    ground_truth:
+        name: matchers.homography_matcher
+        th_positive: 3
+        th_negative: 3
+    matcher:
+        name: matchers.mifnet
+        filter_threshold: 0.1
+        flash: false
+        checkpointed: true
+        input_dim: 64
+        # Paper GMM semantic clustering, numerically stabilized for MRSI.
+        gmm_covariance_type: diag
+        gmm_reg_covar: 1e-4
+        gmm_random_state: 42
+    sd_feature:
+        img_size: 768
+        t: 0
+        up_ft_index: 1
+        ensemble_size: 1
+
+train:
+    seed: 0
+    epochs: 10
+    log_every_iter: 10
+    eval_every_iter: 100
+    save_every_iter: 100
+    progress_bar: true
+    lr: 2e-4
+    init_weights: /home/disk1/MIFNet/checkpoints/superpoint_lightglue.pth
+    lr_schedule:
+        start: 5
+        type: exp
+        on_epoch: true
+        exp_div_10: 10
+    plot: null
+    visualization:
+        enabled: true
+        max_matches: 200
+
+benchmarks:
+    minima_homo:
+      data:
+        name: manifest_homography
+        test_manifest: /home/disk1/Data/remote_archive/manifests/test_MRSI_proposed_gt.jsonl
+        batch_size: 1
+        num_workers: 0
+        shuffle_training: false
+        preprocessing:
+          resize: 768
+          side: long
+      eval:
+        coord: original
+        ransac_th: 3.0
+        ransac_conf: 0.999
+        max_iters: 10000
+        min_matches: 4
+        auc_thresholds: [1, 3, 5, 7, 10, 15, 20]
+        match_acc_thresholds: [1, 3, 5]
+        plot:
+          enabled: false

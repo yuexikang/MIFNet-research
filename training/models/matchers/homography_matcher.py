@@ -34,6 +34,11 @@ class HomographyMatcher(BaseModel):
             ]
 
     def _forward(self, data):
+        """用已知单应矩阵把连续坐标监督转换成离散关键点匹配监督。
+
+        输入 keypoints0/1 [B,N0/1,2]、H_0to1 [B,3,3]；
+        输出 assignment [B,N0,N1] 与 matches0/1 [B,N0/1]。
+        """
         result = {}
         if self.conf.use_points:
             result = gt_matches_from_homography(

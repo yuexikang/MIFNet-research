@@ -126,8 +126,14 @@ def save_experiment(
     logger.info(f"Saving checkpoint {cp_name}")
     cp_path = str(output_dir / cp_name)
     torch.save(checkpoint, cp_path)
-    if cp_name != "checkpoint_best.tar" and results[conf.train.best_key] < best_eval:
-        best_eval = results[conf.train.best_key]
+    eval_val = None
+    try:
+        if results is not None:
+            eval_val = results.get(conf.train.best_key, None) if isinstance(results, dict) else results[conf.train.best_key]
+    except Exception:
+        eval_val = None
+    if cp_name != "checkpoint_best.tar" and eval_val is not None and eval_val < best_eval:
+        best_eval = float(eval_val)
         logger.info(f"New best val: {conf.train.best_key}={best_eval}")
         shutil.copy(cp_path, str(output_dir / "checkpoint_best.tar"))
     delete_old_checkpoints(output_dir, conf.train.keep_last_checkpoints)

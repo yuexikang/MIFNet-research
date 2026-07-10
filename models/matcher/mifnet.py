@@ -44,6 +44,7 @@ def pad_to_length(x: torch.Tensor, length: int) -> Tuple[torch.Tensor]:
 
   
 class semantic_aggragate_v2(nn.Module):
+    """推理版首层语义聚合器；输入输出都是 DIFT 投影后的 [B,N,256]。"""
     def __init__(self, *args, **kwargs):
         super().__init__()
         self.self_attn = SelfBlock(*args, **kwargs)
@@ -142,7 +143,7 @@ class input_proj_geo(nn.Module):
                                                ])
 
     def forward(self, x):
-        # 顺序通过所有层
+        # 推理版几何描述子：[B,N,input_dim] -> [B,N,256]。
         for layer in self.layers:
             x = layer(x)
         return x
@@ -158,7 +159,7 @@ class input_proj_seman(nn.Module):
                                      nn.ReLU()])
 
     def forward(self, x):
-        # 顺序通过所有层
+        # 推理版 DIFT 关系特征：[B,N,1280] -> [B,N,256]。
         for layer in self.layers:
             x = layer(x)
         return x
@@ -268,6 +269,12 @@ class MIFNet(nn.Module):
             return self._forward(data)
 
     def _forward(self, data: dict) -> dict:
+        """根目录推理版 MIFNet 的数据主线。
+
+        data["image0"] / data["image1"] 各自包含 keypoints [B,N,2]、
+        descriptors [B,N,input_dim]、relation [B,N,1280]、image_size [B,2]。
+        训练实际走 training/models/matchers/mifnet.py；训练版另含 GMM 和深监督。
+        """
         for key in self.required_data_keys:
             assert key in data, f"Missing key {key} in data"
         data0, data1 = data["image0"], data["image1"]
@@ -286,9 +293,11 @@ class MIFNet(nn.Module):
             kpts1 = torch.cat(
                 [kpts1] + [data1[k].unsqueeze(-1) for k in ("scales", "oris")], -1
             )
+        # 几何分支 [B,N,input_dim]；推理时 detach，不向特征提取器反传。
         desc0 = data0["descriptors"].detach().contiguous()
         desc1 = data1["descriptors"].detach().contiguous()
         
+        # DIFT 语义分支 [B,N,1280]。
         sem0 = data0["relation"].contiguous()
         sem1 = data1["relation"].contiguous()
         
@@ -310,6 +319,7 @@ class MIFNet(nn.Module):
             desc1, mask1 = pad_to_length(desc1, kn)
             kpts0, _ = pad_to_length(kpts0, kn)
             kpts1, _ = pad_to_length(kpts1, kn)
+        # 两分支统一投影为 [B,N,256]。
         geo0 = self.input_proj(desc0)
         geo1 = self.input_proj(desc1)
         sem0 = self.input_proj_sem(sem0)
@@ -318,11 +328,12 @@ class MIFNet(nn.Module):
         encoding0 = self.posenc(kpts0)
         encoding1 = self.posenc(kpts1)
 
-        # GNN + final_proj + assignment
+        # 首层先聚合语义并与几何相加，后续层更新融合描述子。
         for i in range(self.conf.n_layers):
             # 语义第一层
             if (i == 0):
                     sem0, sem1 = self.transformers[i](sem0, sem1, encoding0, encoding1)
+                    # 融合结果 [B,N,256]。
                     desc0 = sem0 + geo0
                     desc1 = sem1 + geo1
             else:
@@ -332,6 +343,7 @@ class MIFNet(nn.Module):
                 continue  # no early stopping or adaptive width at last layer
 
         desc0, desc1 = desc0[..., :m, :], desc1[..., :n, :]
+        # scores [B,N0+1,N1+1]，最后一行/列为未匹配 dustbin。
         scores, _ = self.log_assignment[i](desc0, desc1)
         m0, m1, mscores0, mscores1 = filter_matches(scores, self.conf.filter_threshold)
         matches, mscores = [], []
@@ -346,6 +358,7 @@ class MIFNet(nn.Module):
         prune0 = torch.ones_like(mscores0) * self.conf.n_layers
         prune1 = torch.ones_like(mscores1) * self.conf.n_layers
         pred = {
+            # matches0[b,i]=j；-1 表示 image0 第 i 个点没有通过阈值匹配。
             "matches0": m0,
             "matches1": m1,
             "matching_scores0": mscores0,

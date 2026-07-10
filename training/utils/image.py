@@ -28,7 +28,11 @@ class ImagePreprocessor:
         self.conf = OmegaConf.merge(default_conf, conf)
 
     def __call__(self, img: torch.Tensor, interpolation: Optional[str] = None) -> dict:
-        """Resize and preprocess an image, return image and resize scale"""
+        """缩放一张图并记录坐标变换。
+
+        输入 img: FloatTensor [C, H0, W0]；输出 image: [C, H, W]。
+        当前 MRSI 配置令长边为 768，保持宽高比，不做方形 padding。
+        """
         h, w = img.shape[-2:]
         size = h, w
         if self.conf.resize is not None:
@@ -43,6 +47,7 @@ class ImagePreprocessor:
                 align_corners=self.conf.align_corners,
                 interpolation=interpolation,
             )
+        # scale=[sx, sy]；T 将原图齐次坐标 [x,y,1] 映射到缩放图坐标。
         scale = torch.Tensor([img.shape[-1] / w, img.shape[-2] / h]).to(img)
         T = np.diag([scale[0], scale[1], 1])
 
@@ -115,7 +120,7 @@ def read_image(path: Path, grayscale: bool = False) -> np.ndarray:
 
 
 def numpy_image_to_torch(image: np.ndarray) -> torch.Tensor:
-    """Normalize the image tensor and reorder the dimensions."""
+    """uint8 图像 [H,W,C] -> FloatTensor [C,H,W]，并归一化到 [0,1]。"""
     if image.ndim == 3:
         image = image.transpose((2, 0, 1))  # HxWxC to CxHxW
     elif image.ndim == 2:

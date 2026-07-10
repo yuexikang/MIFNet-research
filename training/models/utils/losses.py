@@ -4,6 +4,10 @@ from omegaconf import OmegaConf
 
 
 def weight_loss(log_assignment, weights, gamma=0.0):
+    """分别统计真实匹配与 dustbin 未匹配项的负对数似然。
+
+    log_assignment/weights: [B,N0+1,N1+1]；返回的四个量均为 [B]。
+    """
     b, m, n = log_assignment.shape
     m -= 1
     n -= 1
@@ -37,6 +41,7 @@ class NLLLoss(nn.Module):
         self.loss_fn = self.nll_loss
 
     def forward(self, pred, data, weights=None):
+        # log_assignment [B,N0+1,N1+1]；weights 在 GT 对应位置为 1。
         log_assignment = pred["log_assignment"]
         if weights is None:
             weights = self.loss_fn(log_assignment, data)
@@ -60,6 +65,7 @@ class NLLLoss(nn.Module):
         )
 
     def nll_loss(self, log_assignment, data):
+        """把 gt_assignment 与两侧未匹配标签写入带 dustbin 的监督矩阵。"""
         m, n = data["gt_matches0"].size(-1), data["gt_matches1"].size(-1)
         positive = data["gt_assignment"].float()
         neg0 = (data["gt_matches0"] == -1).float()

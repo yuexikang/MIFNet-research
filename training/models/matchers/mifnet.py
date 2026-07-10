@@ -26,6 +26,7 @@ torch.backends.cudnn.deterministic = True
 def normalize_keypoints(
     kpts: torch.Tensor, size: Optional[torch.Tensor] = None
 ) -> torch.Tensor:
+    """把像素关键点 [B,N,2] 归一化到约 [-1,1]，供位置编码使用。"""
     if size is None:
         size = 1 + kpts.max(-2).values - kpts.min(-2).values
     elif not isinstance(size, torch.Tensor):
@@ -151,11 +152,13 @@ class SelfBlock(nn.Module):
         encoding: torch.Tensor,
         mask: Optional[torch.Tensor] = None,
     ) -> torch.Tensor:
+        # x: [B,N,D] -> q/k/v: [B,H,N,Dh]，其中 D=H*Dh=256。
         qkv = self.Wqkv(x)
         qkv = qkv.unflatten(-1, (self.num_heads, -1, 3)).transpose(1, 2)
         q, k, v = qkv[..., 0], qkv[..., 1], qkv[..., 2]
         q = apply_cached_rotary_emb(encoding, q)
         k = apply_cached_rotary_emb(encoding, k)
+        # 每张图内部做 self-attention，关键点数量 N 不变。
         context = self.inner_attn(q, k, v, mask=mask)
         message = self.out_proj(context.transpose(1, 2).flatten(start_dim=-2))
         return x + self.ffn(torch.cat([x, message], -1))
@@ -190,6 +193,7 @@ class CrossBlock(nn.Module):
     def forward(
         self, x0: torch.Tensor, x1: torch.Tensor, mask: Optional[torch.Tensor] = None
     ) -> List[torch.Tensor]:
+        # x0 [B,N0,D]、x1 [B,N1,D]；拆成多头后为 [B,H,N,Dh]。
         qk0, qk1 = self.map_(self.to_qk, x0, x1)
         v0, v1 = self.map_(self.to_v, x0, x1)
         qk0, qk1, v0, v1 = map(
@@ -203,6 +207,7 @@ class CrossBlock(nn.Module):
             )
         else:
             qk0, qk1 = qk0 * self.scale**0.5, qk1 * self.scale**0.5
+            # 跨图注意力相似度：[B,H,N0,N1]。
             sim = torch.einsum("bhid, bhjd -> bhij", qk0, qk1)
             if mask is not None:
                 sim = sim.masked_fill(~mask, -float("inf"))
@@ -268,7 +273,7 @@ class semantic_aggragate_v2(nn.Module):
         if mask0 is not None and mask1 is not None:
             return self.masked_forward(semantic0, semantic1, encoding0, encoding1, mask0, mask1)
         else:
-            # 原始的注意力就是分成三步，分别计算自注意力，然后计算交叉注意力
+            # 第一层只处理语义 token：[B,N,256] 先各自 self-attention，再 cross-attention。
             semantic0 = self.self_attn(semantic0, encoding0)
             semantic1 = self.self_attn(semantic1, encoding1)
             cross0, cross1 = self.cross_attn(semantic0, semantic1)
@@ -288,7 +293,7 @@ class semantic_aggragate_v2(nn.Module):
 def sigmoid_log_double_softmax(
     sim: torch.Tensor, z0: torch.Tensor, z1: torch.Tensor
 ) -> torch.Tensor:
-    """create the log assignment matrix from logits and similarity"""
+    """将相似度 [B,N0,N1] 扩展成含未匹配 dustbin 的 [B,N0+1,N1+1]。"""
     b, m, n = sim.shape
     certainties = F.logsigmoid(z0) + F.logsigmoid(z1).transpose(1, 2)
     scores0 = F.log_softmax(sim, 2)
@@ -308,7 +313,7 @@ class MatchAssignment(nn.Module):
         self.final_proj = nn.Linear(dim, dim, bias=True) #对描述子进行最终投影，计算相似性
 
     def forward(self, desc0: torch.Tensor, desc1: torch.Tensor):
-        """build assignment matrix from descriptors"""
+        """[B,N,256] 描述子 -> sim [B,N0,N1] 与 log assignment [B,N0+1,N1+1]。"""
         mdesc0, mdesc1 = self.final_proj(desc0), self.final_proj(desc1)
         _, _, d = mdesc0.shape
         mdesc0, mdesc1 = mdesc0 / d**0.25, mdesc1 / d**0.25
@@ -323,7 +328,7 @@ class MatchAssignment(nn.Module):
 
 # 从匹配得分矩阵（对数分配矩阵）中过滤出有效的匹配对
 def filter_matches(scores: torch.Tensor, th: float):
-    """obtain matches from a log assignment matrix [Bx M+1 x N+1]"""
+    """从 [B,N0+1,N1+1] 中取双向最近邻；返回 [B,N] 索引，-1 表示未匹配。"""
     #分别沿最后一个维度和倒数第二个维度计算分数矩阵的最大值，获取每个特征点的最佳匹配
     max0, max1 = scores[:, :-1, :-1].max(2), scores[:, :-1, :-1].max(1)
     #分别提取最佳匹配的索引。
@@ -354,7 +359,7 @@ class input_proj_geo(nn.Module):
                                                ])
 
     def forward(self, x):
-        # 顺序通过所有层
+        # XFeat 几何描述子：[B,N,64] -> [B,N,256]。
         for layer in self.layers:
             x = layer(x)
         return x
@@ -370,7 +375,7 @@ class input_proj_seman(nn.Module):
                                      nn.ReLU()])
 
     def forward(self, x):
-        # 顺序通过所有层
+        # DIFT 语义描述子：[B,N,1280] -> 640 -> 480 -> [B,N,256]。
         for layer in self.layers:
             x = layer(x)
         return x
@@ -388,6 +393,11 @@ class MIFNet(nn.Module):
         "mp": False,  # enable mixed precision
         "filter_threshold": 0.1,  # match threshold
         "weights": None,
+        # Keep the paper's GMM semantic clustering while avoiding singular
+        # full-covariance estimates on low-variance medical-image features.
+        "gmm_covariance_type": "diag",
+        "gmm_reg_covar": 1e-4,
+        "gmm_random_state": 42,
         "loss": {
             "gamma": 1.0,
             "fn": "nll",
@@ -395,6 +405,7 @@ class MIFNet(nn.Module):
         },
     }
 
+    # 实际还会读取 relation0/relation1 [B,N,1280]，由 TwoViewPipeline 提供。
     required_data_keys = ["keypoints0", "keypoints1", "descriptors0", "descriptors1"]
 
    
@@ -403,6 +414,8 @@ class MIFNet(nn.Module):
         super().__init__()
         self.conf = conf = OmegaConf.merge(self.default_conf, conf)
         self.gmm_cluster_ = True
+        self.capture_visuals = False
+        self.last_visual_features = {}
         double_encode = True
         self.input_proj = input_proj_geo(conf=conf)
         self.input_proj_sem = input_proj_seman(conf=conf) #input_proj_seman(conf=conf); input_proj_seman_dino(conf=conf)
@@ -471,6 +484,11 @@ class MIFNet(nn.Module):
             )
     
     def forward(self, data: dict) -> dict:
+        """MIFNet 训练前向主线。
+
+        输入 keypoints [B,N,2]、XFeat descriptors [B,N,64]、
+        DIFT relation [B,N,1280]；当前配置 N=512，内部统一投影到 D=256。
+        """
         for key in self.required_data_keys:
             assert key in data, f"Missing key {key} in data"
 
@@ -482,6 +500,7 @@ class MIFNet(nn.Module):
             size0 = data["view0"].get("image_size")
             size1 = data["view1"].get("image_size")
        
+        # 原始像素关键点仍保留在 pipeline 的 pred 中；此处副本仅用于位置编码。
         kpts0 = normalize_keypoints(kpts0, size0).clone()
         kpts1 = normalize_keypoints(kpts1, size1).clone()
         
@@ -506,6 +525,7 @@ class MIFNet(nn.Module):
                 -1,
             )
         
+        # 两条分支先保持独立：几何 [B,N,64]，语义 [B,N,1280]。
         desc0 = data["descriptors0"].contiguous()
         desc1 = data["descriptors1"].contiguous()
         sem0 = data["relation0"].contiguous()
@@ -518,15 +538,16 @@ class MIFNet(nn.Module):
             desc1 = desc1.half()
             sem0 = sem0.half()
             sem1 = sem1.half()
+        # 投影后 geo/sem 都是 [B,N,256]。
         geo0 = self.input_proj(desc0)
         geo1 = self.input_proj(desc1)
         sem0 = self.input_proj_sem(sem0)
         sem1 = self.input_proj_sem(sem1)
-        # cache positional embeddings
+        # Fourier 位置编码约为 [2,B,1,N,64]，供 4 头注意力使用。
         encoding0 = self.posenc(kpts0)
         encoding1 = self.posenc(kpts1)
 
-        # GNN + final_proj + assignment
+        # i=0：语义聚合 + GMM，再与几何逐元素相加；i=1..9：融合特征继续图注意力。
         all_desc0, all_desc1 = [], []
         token0, token1 = None, None
         for i in range(self.conf.n_layers):
@@ -534,6 +555,7 @@ class MIFNet(nn.Module):
             if self.conf.checkpointed and self.training:
                 if (i == 0):
                     sem0, sem1 = checkpoint(self.transformers[i],sem0, sem1, encoding0, encoding1)
+                    # labels [B,N]；centers [B,5,256]。center 当前未直接参与后续计算。
                     sem_label0, sem_center0 = self.get_sklearn_gmm(sem0, 5)
                     sem_label1, sem_center1 = self.get_sklearn_gmm(sem1, 5)
                     intra_loss_0, inter_loss_0 = self.compute_intra_inter_loss(sem_label0, \
@@ -543,6 +565,7 @@ class MIFNet(nn.Module):
                     intra_loss_0 = intra_loss_0 + inter_loss_0 * 0.02
                     intra_loss_1 = intra_loss_1 + inter_loss_1 * 0.02
                     
+                    # 语义与几何位于同一 256 维空间，融合结果仍为 [B,N,256]。
                     desc0 = sem0 + geo0
                     desc1 = sem1 + geo1
                 else:
@@ -566,12 +589,19 @@ class MIFNet(nn.Module):
                     desc0, desc1 = self.transformers[i](desc0, desc1, encoding0, encoding1)
             
            
+            # 训练保存 L=10 层用于深监督；验证只保存最后一层。
             if self.training or i == self.conf.n_layers - 1:
                 all_desc0.append(desc0)
                 all_desc1.append(desc1)
                 continue  # no early stopping or adaptive width at last layer
 
         desc0, desc1 = desc0[..., :m, :], desc1[..., :n, :]
+        if self.capture_visuals:
+            self.last_visual_features = {
+                "pre_similarity0": desc0.detach(),
+                "pre_similarity1": desc1.detach(),
+            }
+        # 最后一层描述子 -> log_assignment [B,N0+1,N1+1]。
         scores, _ = self.log_assignment[i](desc0, desc1)
         m0, m1, mscores0, mscores1 = filter_matches(scores, self.conf.filter_threshold)
         # 根据point pruning的信息去更新匹配矩阵的信息，重新得到match对
@@ -580,11 +610,12 @@ class MIFNet(nn.Module):
         prune1 = torch.ones_like(mscores1) * self.conf.n_layers
 
         pred = {
+            # matches0[b,i]=j 表示 image0 第 i 点匹配 image1 第 j 点，否则为 -1。
             "matches0": m0,
             "matches1": m1,
             "matching_scores0": mscores0,
             "matching_scores1": mscores1,
-            "ref_descriptors0": torch.stack(all_desc0, 1),
+            "ref_descriptors0": torch.stack(all_desc0, 1),  # 训练 [B,10,N0,256]
             "ref_descriptors1": torch.stack(all_desc1, 1),
             "log_assignment": scores,
             "prune0": prune0,
@@ -646,17 +677,40 @@ class MIFNet(nn.Module):
         return concat_sem_labels, concat_sem_centers
     
     def get_sklearn_gmm(self, features, num_clusters):
+        """逐样本对语义 token 做论文中的 GMM 聚类。
+
+        输入 features [B,N,256]；输出 labels [B,N]、centers [B,K,256]。
+        sklearn 在 CPU/float64 上拟合，结果再搬回原 Tensor 所在设备。
+        """
         class_labels = []
         center_list = []
         for batch_i in range(features.shape[0]):
-            features_ = features[batch_i].detach().cpu().numpy()
-            gmm = GaussianMixture(n_components=num_clusters, random_state=42)
+            # 对角协方差和 reg_covar 只稳定数值，不改变 GMM 语义聚类的数据流。
+            features_ = (
+                features[batch_i]
+                .detach()
+                .to(dtype=torch.float64)
+                .cpu()
+                .numpy()
+            )
+            gmm = GaussianMixture(
+                n_components=num_clusters,
+                covariance_type=self.conf.gmm_covariance_type,
+                reg_covar=self.conf.gmm_reg_covar,
+                random_state=self.conf.gmm_random_state,
+            )
             labels = gmm.fit_predict(features_)  # Labels for each keypoint
             cluster_centers = gmm.means_  # Cluster centers
-            class_labels.append(torch.tensor(labels).unsqueeze(0).cuda())
-            center_list.append(torch.tensor(cluster_centers).unsqueeze(0).cuda()) 
+            class_labels.append(
+                torch.as_tensor(labels, dtype=torch.long, device=features.device).unsqueeze(0)
+            )
+            center_list.append(
+                torch.as_tensor(
+                    cluster_centers, dtype=features.dtype, device=features.device
+                ).unsqueeze(0)
+            )
             
-        # concat_sem_labels: [4, 512]; concat_sem_centers: [4, 5, 256]
+        # 沿 batch 合并：[B,N] 与 [B,K,256]。
         concat_sem_labels = torch.cat(class_labels, dim=0)  
         concat_sem_centers = torch.cat(center_list, dim=0)
         return concat_sem_labels, concat_sem_centers
@@ -684,6 +738,11 @@ class MIFNet(nn.Module):
     
     # (4) Compute intra-class and inter-class losses using PyTorch
     def compute_intra_inter_loss(self, labels, features):
+        """由 GMM 标签计算类内紧凑与类间分离损失，二者输出均为 [B]。
+
+        注意：原实现固定 num_clusters=4，而上游 GMM 使用 K=5；这里保留原行为，
+        只明确标注这项实现差异，避免在阅读数据流时误认为两者一致。
+        """
         batch_size, num_points, feature_dim = features.shape
         num_clusters = 4
 
@@ -745,6 +804,11 @@ class MIFNet(nn.Module):
     
     
     def loss(self, pred, data):
+        """汇总逐层 assignment NLL、token confidence 和 GMM 语义损失。
+
+        训练态 ref_descriptors*: [B,10,N,256]；gt_assignment: [B,N0,N1]；
+        返回字典中的每个损失 Tensor 均为 [B]。
+        """
         def loss_params(pred, i):
             la, _ = self.log_assignment[i](
                 pred["ref_descriptors0"][:, i], pred["ref_descriptors1"][:, i]
@@ -754,6 +818,7 @@ class MIFNet(nn.Module):
             }
         
         sum_weights = 1.0
+        # 最后一层先算 NLL，并生成供前面各层复用的监督权重。
         nll, gt_weights, loss_metrics = self.loss_fn(loss_params(pred, -1), data)
         N = pred["ref_descriptors0"].shape[1]
        
@@ -764,7 +829,7 @@ class MIFNet(nn.Module):
         
         # B = pred['log_assignment'].shape[0]
         losses["row_norm"] = pred["log_assignment"].exp()[:, :-1].sum(2).mean(1)
-        # 计算损失的时候需要每层都遍历去计算
+        # 对前 L-1 层重复计算 assignment NLL，形成深监督。
         for i in range(N - 1):
             params_i = loss_params(pred, i)
             nll, _, _ = self.loss_fn(params_i, data, weights=gt_weights)
@@ -789,7 +854,7 @@ class MIFNet(nn.Module):
 
         # confidences
         if self.training:
-            ## 处理新加入的语义类别损失
+            # total = 多层匹配 NLL + token confidence + 两张图的 GMM 语义损失。
             sem_loss_0 = pred["intra_loss0"]
             sem_loss_1 = pred["intra_loss1"]
             #  base是设置的5，现在测试一下=10会怎么样,20

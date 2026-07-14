@@ -1,0 +1,199 @@
+_wandb:
+    value:
+        cli_version: 0.28.0
+        e:
+            0bhl7lbrg7gonxscgz5lxjlmxtiskc2l:
+                args:
+                    - mrsi_xfeat_mifnet
+                    - --conf
+                    - training/configs/xfeat_mrsi_manifest.yaml
+                    - --wandb
+                    - --wandb_project
+                    - mifnet
+                    - --wandb_mode
+                    - online
+                codePath: training/train.py
+                codePathLocal: training/train.py
+                cpu_count: 32
+                cpu_count_logical: 64
+                cudaVersion: "12.7"
+                disk:
+                    /:
+                        total: "1967317549056"
+                        used: "1962933481472"
+                email: 875797066@qq.com
+                executable: /root/miniconda3/envs/mifnet/bin/python
+                git:
+                    commit: dd3bde3926597a83c9aee28677132b52428f5b97
+                    remote: https://github.com/lyp-deeplearning/MIFNet.git
+                gpu: NVIDIA GeForce RTX 4090
+                gpu_count: 3
+                gpu_nvidia:
+                    - architecture: Ada
+                      cudaCores: 16384
+                      memoryTotal: "25757220864"
+                      name: NVIDIA GeForce RTX 4090
+                      uuid: GPU-8f3d532f-d86f-b1a2-2a79-031fd890cd56
+                    - architecture: Ada
+                      cudaCores: 16384
+                      memoryTotal: "25757220864"
+                      name: NVIDIA GeForce RTX 4090
+                      uuid: GPU-b719ab8b-1f54-7bc8-f978-464ec52adb04
+                    - architecture: Ada
+                      cudaCores: 16384
+                      memoryTotal: "25757220864"
+                      name: NVIDIA GeForce RTX 4090
+                      uuid: GPU-121e8db5-f2b4-d434-58d2-4327883dcb92
+                host: fe06c1bb81af
+                memory:
+                    total: "540642717696"
+                os: Linux-6.8.0-56-generic-x86_64-with-glibc2.35
+                program: /home/disk1/MIFNet/training/train.py
+                python: CPython 3.10.19
+                root: /home/disk1/MIFNet/outputs/training/mrsi_xfeat_mifnet
+                startedAt: "2026-07-10T06:24:49.243586Z"
+                writerId: 0bhl7lbrg7gonxscgz5lxjlmxtiskc2l
+        m: []
+        python_version: 3.10.19
+        t:
+            "1":
+                - 1
+                - 11
+                - 49
+                - 71
+                - 79
+            "2":
+                - 1
+                - 5
+                - 11
+                - 41
+                - 49
+                - 53
+                - 71
+                - 79
+                - 83
+            "3":
+                - 2
+                - 13
+                - 16
+                - 61
+            "4": 3.10.19
+            "5": 0.28.0
+            "6": 4.29.2
+            "12": 0.28.0
+            "13": linux-x86_64
+benchmarks:
+    value:
+        minima_homo:
+            data:
+                batch_size: 1
+                name: manifest_homography
+                num_workers: 0
+                preprocessing:
+                    resize: 768
+                    side: long
+                shuffle_training: false
+                test_manifest: /home/disk1/Data/remote_archive/manifests/test_MRSI_proposed_gt.jsonl
+            eval:
+                auc_thresholds:
+                    - 1
+                    - 3
+                    - 5
+                    - 7
+                    - 10
+                    - 15
+                    - 20
+                coord: preprocessed
+                match_acc_thresholds:
+                    - 1
+                    - 3
+                    - 5
+                max_iters: 10000
+                min_matches: 4
+                plot:
+                    enabled: false
+                ransac_conf: 0.999
+                ransac_th: 3
+data:
+    value:
+        batch_size: 2
+        name: manifest_homography
+        num_workers: 0
+        preprocessing:
+            resize: 768
+            side: long
+        shuffle_training: true
+        train_manifest: /home/disk1/Data/remote_archive/manifests/train_MRSI_expanded_gt.jsonl
+data_val:
+    value:
+        batch_size: 2
+        name: manifest_homography
+        num_workers: 0
+        preprocessing:
+            resize: 768
+            side: long
+        shuffle_training: false
+        val_manifest: /home/disk1/Data/remote_archive/manifests/val_MRSI_proposed_gt.jsonl
+model:
+    value:
+        extractor:
+            detection_threshold: 0.01
+            force_num_keypoints: true
+            max_num_keypoints: 512
+            name: extractors.xfeat
+            nms_radius: 5
+            trainable: false
+        ground_truth:
+            name: matchers.homography_matcher
+            th_negative: 3
+            th_positive: 3
+        matcher:
+            checkpointed: true
+            filter_threshold: 0.1
+            flash: false
+            gmm_covariance_type: diag
+            gmm_random_state: 42
+            gmm_reg_covar: 0.0001
+            input_dim: 64
+            name: matchers.mifnet
+        name: two_view_pipeline
+        sd_feature:
+            ensemble_size: 1
+            img_size: 768
+            t: 0
+            up_ft_index: 1
+train:
+    value:
+        best_key: loss/total
+        clip_grad: null
+        dataset_callback_fn: null
+        dataset_callback_on_val: false
+        epochs: 10
+        eval_every_iter: 100
+        init_weights: /home/disk1/MIFNet/checkpoints/superpoint_lightglue.pth
+        keep_last_checkpoints: 10
+        load_experiment: null
+        log_every_iter: 10
+        log_grad_every_iter: null
+        lr: 0.0002
+        lr_scaling:
+            - - 100
+              - - dampingnet.const
+        lr_schedule:
+            exp_div_10: 10
+            factor: 1
+            on_epoch: true
+            start: 5
+            type: exp
+        median_metrics: []
+        opt_regexp: null
+        optimizer: adam
+        plot: null
+        progress_bar: true
+        save_every_iter: 100
+        seed: 0
+        submodules: []
+        test_every_epoch: 1
+        visualization:
+            enabled: true
+            max_matches: 200

@@ -1,0 +1,212 @@
+wandb: Detected [huggingface_hub.inference] in use.
+wandb: Use W&B Weave for improved LLM call tracing. Install Weave with `pip install weave` then add `import weave` to the top of your script.
+wandb: For more information, check out the docs at: https://weave-docs.wandb.ai
+[07/10/2026 17:46:26 training INFO] Initializing model two_view_pipeline
+===debug two_view_pipeline
+===debug ['two_view_pipeline', 'training.models.two_view_pipeline', 'training.models.extractors.two_view_pipeline', 'training.models.matchers.two_view_pipeline']
+===debug extractors.xfeat
+===debug ['extractors.xfeat', 'training.models.extractors.xfeat', 'training.models.extractors.extractors.xfeat', 'training.models.matchers.extractors.xfeat']
+===debug matchers.mifnet
+===debug ['matchers.mifnet', 'training.models.matchers.mifnet', 'training.models.extractors.matchers.mifnet', 'training.models.matchers.matchers.mifnet']
+===debug matchers.homography_matcher
+===debug ['matchers.homography_matcher', 'training.models.matchers.homography_matcher', 'training.models.extractors.matchers.homography_matcher', 'training.models.matchers.matchers.homography_matcher']
+[07/10/2026 17:46:30 training INFO] Model initialized and moved to cuda
+匹配的键数量：355
+未匹配的键数量（模型 a 中的未匹配键）：54
+未匹配的键数量（模型 b 中的未匹配键）：54
+[07/10/2026 17:46:30 training INFO] Parameters with scaled learning rate:
+{}
+[07/10/2026 17:46:30 training INFO] Training with mixed_precision=None
+[07/10/2026 17:46:30 training INFO] Starting training with configuration:
+data:
+  name: manifest_homography
+  train_manifest: /home/disk1/SwinMatcher/manifests/train_SwinMatcherBIT_gt.jsonl
+  batch_size: 4
+  num_workers: 4
+  shuffle_training: true
+  preprocessing:
+    resize: 768
+    side: long
+data_val:
+  name: manifest_homography
+  val_manifest: /home/disk1/SwinMatcher/manifests/test_SwinMatcherBIT_gt.jsonl
+  filter_split: false
+  batch_size: 1
+  num_workers: 0
+  shuffle_training: false
+  preprocessing:
+    resize: 768
+    side: long
+model:
+  name: two_view_pipeline
+  extractor:
+    name: extractors.xfeat
+    max_num_keypoints: 512
+    force_num_keypoints: true
+    detection_threshold: 0.01
+    nms_radius: 5
+    trainable: false
+  ground_truth:
+    name: matchers.homography_matcher
+    th_positive: 3
+    th_negative: 3
+  matcher:
+    name: matchers.mifnet
+    filter_threshold: 0.1
+    flash: false
+    checkpointed: true
+    input_dim: 64
+    covariance_type: diag
+    reg_covar: 0.0001
+    gmm_dtype: float64
+    gmm_random_state: 42
+  sd_feature:
+    img_size: 768
+    t: 0
+    up_ft_index: 1
+    ensemble_size: 2
+train:
+  seed: 0
+  epochs: 8
+  optimizer: adam
+  opt_regexp: null
+  optimizer_options: {}
+  lr: 2.0e-05
+  lr_schedule:
+    type: exp
+    start: 3
+    exp_div_10: 10
+    on_epoch: true
+    factor: 1.0
+    options: {}
+  lr_scaling:
+  - - 100
+    - - dampingnet.const
+  eval_every_iter: 200
+  save_every_iter: 200
+  log_every_iter: 20
+  log_grad_every_iter: null
+  test_every_epoch: 1
+  keep_last_checkpoints: 10
+  load_experiment: null
+  init_weights: /home/disk1/MIFNet/checkpoints/mifnet_remote_xfeat.tar
+  median_metrics: []
+  recall_metrics: {}
+  pr_metrics: {}
+  best_key: loss/total
+  dataset_callback_fn: null
+  dataset_callback_on_val: false
+  clip_grad: null
+  pr_curves: {}
+  plot: null
+  progress_bar: true
+  visualization:
+    enabled: true
+    max_matches: 200
+  submodules: []
+benchmarks:
+  minima_homo:
+    data:
+      name: manifest_homography
+      test_manifest: /home/disk1/SwinMatcher/manifests/test_SwinMatcherBIT_gt.jsonl
+      batch_size: 1
+      num_workers: 0
+      shuffle_training: false
+      preprocessing:
+        resize: 768
+        side: long
+    eval:
+      coord: original
+      ransac_th: 3.0
+      ransac_conf: 0.999
+      max_iters: 10000
+      min_matches: 4
+      val_test_same_set: true
+      auc_thresholds:
+      - 1
+      - 3
+      - 5
+      - 7
+      - 10
+      - 15
+      - 20
+      match_acc_thresholds:
+      - 1
+      - 3
+      - 5
+
+[07/10/2026 17:46:30 training INFO] Starting epoch 0
+Train 1/8:   0%|          | 0/5621 [00:00<?, ?it/s][07/10/2026 17:46:38 training INFO] [E 0 | it 0] loss {total 1.503E+01, last 4.404E+00, assignment_nll 4.404E+00, nll_pos 8.102E+00, nll_neg 7.049E-01, num_matchable 1.550E+01, num_unmatchable 4.924E+02, confidence 9.398E-01, row_norm 7.220E-01}
+Train 1/8:   0%|          | 20/5621 [01:12<5:25:22,  3.49s/it, loss=11.6707, last=5.3139, lr=2.00e-05, step=20/5621][07/10/2026 17:47:45 training INFO] [E 0 | it 20] loss {total 1.127E+01, last 5.539E+00, assignment_nll 5.539E+00, nll_pos 1.004E+01, nll_neg 1.036E+00, num_matchable 1.600E+01, num_unmatchable 4.935E+02, confidence 8.664E-01, row_norm 4.523E-01}
+Train 1/8:   1%|          | 40/5621 [02:20<5:10:54,  3.34s/it, loss=9.2633, last=5.0324, lr=2.00e-05, step=40/5621] [07/10/2026 17:48:54 training INFO] [E 0 | it 40] loss {total 9.099E+00, last 4.809E+00, assignment_nll 4.809E+00, nll_pos 8.654E+00, nll_neg 9.633E-01, num_matchable 1.875E+01, num_unmatchable 4.920E+02, confidence 8.382E-01, row_norm 5.168E-01}
+Train 1/8:   1%|1         | 60/5621 [03:28<5:14:32,  3.39s/it, loss=7.5409, last=3.6176, lr=2.00e-05, step=60/5621][07/10/2026 17:50:02 training INFO] [E 0 | it 60] loss {total 7.895E+00, last 4.276E+00, assignment_nll 4.276E+00, nll_pos 7.481E+00, nll_neg 1.070E+00, num_matchable 1.925E+01, num_unmatchable 4.860E+02, confidence 7.949E-01, row_norm 5.115E-01}
+Train 1/8:   1%|1         | 80/5621 [04:35<5:13:13,  3.39s/it, loss=7.4718, last=4.8796, lr=2.00e-05, step=80/5621][07/10/2026 17:51:09 training INFO] [E 0 | it 80] loss {total 9.454E+00, last 7.820E+00, assignment_nll 7.820E+00, nll_pos 1.466E+01, nll_neg 9.844E-01, num_matchable 1.525E+01, num_unmatchable 4.949E+02, confidence 7.777E-01, row_norm 4.355E-01}
+Train 1/8:   2%|1         | 100/5621 [05:43<5:06:18,  3.33s/it, loss=7.5313, last=5.4840, lr=2.00e-05, step=100/5621][07/10/2026 17:52:17 training INFO] [E 0 | it 100] loss {total 6.720E+00, last 3.956E+00, assignment_nll 3.956E+00, nll_pos 6.974E+00, nll_neg 9.385E-01, num_matchable 1.900E+01, num_unmatchable 4.902E+02, confidence 7.289E-01, row_norm 5.832E-01}
+Train 1/8:   2%|2         | 120/5621 [06:51<5:12:23,  3.41s/it, loss=6.8418, last=4.4446, lr=2.00e-05, step=120/5621][07/10/2026 17:53:25 training INFO] [E 0 | it 120] loss {total 6.915E+00, last 4.964E+00, assignment_nll 4.964E+00, nll_pos 8.948E+00, nll_neg 9.805E-01, num_matchable 1.775E+01, num_unmatchable 4.905E+02, confidence 7.036E-01, row_norm 4.766E-01}
+Train 1/8:   2%|2         | 140/5621 [07:59<5:14:12,  3.44s/it, loss=5.6564, last=3.1354, lr=2.00e-05, step=140/5621][07/10/2026 17:54:33 training INFO] [E 0 | it 140] loss {total 7.301E+00, last 5.731E+00, assignment_nll 5.731E+00, nll_pos 1.044E+01, nll_neg 1.018E+00, num_matchable 1.650E+01, num_unmatchable 4.935E+02, confidence 6.835E-01, row_norm 4.213E-01}
+Train 1/8:   3%|2         | 160/5621 [09:07<5:06:43,  3.37s/it, loss=5.5097, last=3.5935, lr=2.00e-05, step=160/5621][07/10/2026 17:55:41 training INFO] [E 0 | it 160] loss {total 6.783E+00, last 5.205E+00, assignment_nll 5.205E+00, nll_pos 9.506E+00, nll_neg 9.042E-01, num_matchable 1.425E+01, num_unmatchable 4.936E+02, confidence 6.561E-01, row_norm 4.953E-01}
+Train 1/8:   3%|3         | 180/5621 [10:16<5:06:44,  3.38s/it, loss=6.1962, last=4.3660, lr=2.00e-05, step=180/5621][07/10/2026 17:56:50 training INFO] [E 0 | it 180] loss {total 5.265E+00, last 2.802E+00, assignment_nll 2.802E+00, nll_pos 4.875E+00, nll_neg 7.293E-01, num_matchable 1.500E+01, num_unmatchable 4.928E+02, confidence 6.798E-01, row_norm 6.883E-01}
+Train 1/8:   4%|3         | 200/5621 [11:21<4:53:48,  3.25s/it, loss=5.5945, last=3.8751, lr=2.00e-05, step=200/5621][07/10/2026 17:57:55 training INFO] [E 0 | it 200] loss {total 6.213E+00, last 4.635E+00, assignment_nll 4.635E+00, nll_pos 8.256E+00, nll_neg 1.013E+00, num_matchable 1.100E+01, num_unmatchable 4.990E+02, confidence 5.915E-01, row_norm 4.483E-01}
+                                                                                                   [07/10/2026 17:58:55 training INFO] Caught keyboard interrupt signal, will terminate
+Validation:   7%|7         | 71/1000 [00:59<12:46,  1.21it/s, loss=2.9485, acc=0.854, recall=0.315][07/10/2026 17:58:55 training INFO] Caught keyboard interrupt signal, will terminate
+Validation:   7%|7         | 72/1000 [01:00<13:04,  1.18it/s, loss=2.9253, acc=0.854, recall=0.318]
+Train 1/8:   4%|3         | 200/5621 [12:25<5:36:48,  3.73s/it, loss=6.2129, last=4.6346, lr=2.00e-05, step=201/5621]
+[07/10/2026 17:58:56 training INFO] Caught keyboard interrupt signal, will terminate
+[07/10/2026 17:58:56 training INFO] Caught keyboard interrupt signal, will terminate
+Traceback (most recent call last):
+  File "/home/disk1/MIFNet/training/utils/stdout_capturing.py", line 100, in capture_outputs
+    yield
+  File "/home/disk1/MIFNet/training/train.py", line 804, in main_worker
+  File "/home/disk1/MIFNet/training/train.py", line 746, in training
+    )
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/disk1/MIFNet/training/train.py", line 104, in do_evaluation
+    pred = model(data)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/disk1/MIFNet/training/models/base_model.py", line 114, in forward
+    return self._forward(data)
+  File "/home/disk1/MIFNet/training/models/two_view_pipeline.py", line 116, in _forward
+    extract0 = self.ex_sdfeature_view(data, pred0, "0")
+  File "/home/disk1/MIFNet/training/models/two_view_pipeline.py", line 99, in ex_sdfeature_view
+    pred_i = {**pred_i, **self.sd_feature.extract_feature(data_i, keypoint_i)}
+  File "/home/disk1/MIFNet/training/models/two_view_pipeline.py", line 213, in extract_feature
+    img_normalized = Image.fromarray(img_normalized)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/PIL/Image.py", line 3099, in fromarray
+    obj = obj.tobytes()
+  File "/home/disk1/MIFNet/training/train.py", line 379, in sigint_handler
+    raise KeyboardInterrupt
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/subprocess.py", line 1209, in wait
+    return self._wait(timeout=timeout)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/subprocess.py", line 1959, in _wait
+    (pid, sts) = self._try_wait(0)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/subprocess.py", line 1917, in _try_wait
+    (pid, sts) = os.waitpid(self.pid, wait_flags)
+  File "/home/disk1/MIFNet/training/train.py", line 379, in sigint_handler
+    raise KeyboardInterrupt
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/disk1/MIFNet/training/train.py", line 879, in <module>
+    for module in conf.train.get("submodules", []) + [__module_name__]:
+  File "/home/disk1/MIFNet/training/train.py", line 803, in main_worker
+    )
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/contextlib.py", line 153, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/home/disk1/MIFNet/training/utils/stdout_capturing.py", line 121, in capture_outputs
+    tee_stdout.wait()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/subprocess.py", line 1222, in wait
+    self._wait(timeout=sigint_timeout)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/subprocess.py", line 1953, in _wait
+    time.sleep(delay)
+  File "/home/disk1/MIFNet/training/train.py", line 379, in sigint_handler
+    raise KeyboardInterrupt
+KeyboardInterrupt

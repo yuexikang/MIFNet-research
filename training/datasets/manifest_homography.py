@@ -37,7 +37,10 @@ def _read_jsonl(path: Path) -> list[dict]:
 def _read_homography(path: Path) -> np.ndarray:
     # manifest 中的 gt 是 image0 原图坐标到 image1 原图坐标的单应矩阵。
     # 单条样本形状为 [3, 3]，DataLoader 拼 batch 后为 [B, 3, 3]。
-    H = np.loadtxt(str(path), dtype=np.float64)
+    if path.suffix.lower() == ".npy":
+        H = np.load(str(path)).astype(np.float64)
+    else:
+        H = np.loadtxt(str(path), dtype=np.float64)
     if H.shape != (3, 3):
         H = H.reshape(3, 3)
     if abs(H[2, 2]) > 1e-12:
@@ -59,6 +62,9 @@ class ManifestHomographyDataset(BaseDataset):
         "preprocessing": ImagePreprocessor.default_conf,
         "grayscale": False,
         "validate_paths": True,
+        "train_size": None,
+        "val_size": None,
+        "test_size": None,
     }
 
     def _init(self, conf):
@@ -91,6 +97,9 @@ class ManifestHomographyDataset(BaseDataset):
         if self.conf.filter_split:
             records = [r for r in records if str(r.get("split", split)) == split]
         records = [r for r in records if r.get("mode") == "gt_pairs"]
+        split_size = self.conf.get(f"{split}_size", None)
+        if split_size is not None:
+            records = records[: int(split_size)]
         self._validate_records(records, manifest)
         return records
 
@@ -159,6 +168,9 @@ class _ManifestHomographyTorchDataset(torch.utils.data.Dataset):
             "pair_type": str(record.get("pair_type", "unknown")),
             "modality0": str(record.get("modality0", "unknown")),
             "modality1": str(record.get("modality1", "unknown")),
+            "subset": str(record.get("subset", "unknown")),
+            "variant": str(record.get("variant", "unknown")),
+            "gt": str(gt_path),
             "target_id": int(record.get("target_id", -1)),
             "manifest_record": record,
             "view0": view0,

@@ -1,0 +1,18 @@
+{
+  "num_pairs": 50,
+  "CornerErr_mean(px)": 77.58824543203826,
+  "Herr_mean": 35.9104555654207,
+  "Matches_mean": 111.36,
+  "Inliers_mean": 41.76,
+  "RANSACSuccess_mean": 0.98,
+  "AUC_auc@1": 0.0,
+  "AUC_auc@3": 0.0,
+  "AUC_auc@5": 0.023528337472418337,
+  "AUC_auc@7": 0.06657598636415404,
+  "AUC_auc@10": 0.14236358676141284,
+  "AUC_auc@15": 0.2573529505258695,
+  "AUC_auc@20": 0.3463593168515777,
+  "MatchAcc@1px_mean": 0.06412486956260947,
+  "MatchAcc@3px_mean": 0.32183358365467657,
+  "MatchAcc@5px_mean": 0.5644872996313006
+}

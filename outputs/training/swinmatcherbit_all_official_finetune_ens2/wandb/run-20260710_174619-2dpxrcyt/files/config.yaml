@@ -1,0 +1,205 @@
+_wandb:
+    value:
+        cli_version: 0.28.0
+        e:
+            0cv7rwe05wuc94bvn8vcjb0xjm43x8hv:
+                args:
+                    - swinmatcherbit_all_official_finetune_ens2
+                    - --conf
+                    - training/configs/xfeat_swinmatcherbit_all_manifest.yaml
+                    - --wandb
+                    - --wandb_project
+                    - mifnet
+                    - --wandb_name
+                    - swinmatcherbit_all_official_finetune_ens2
+                    - --wandb_mode
+                    - online
+                    - data.batch_size=4
+                    - data_val.batch_size=1
+                    - model.sd_feature.ensemble_size=2
+                    - train.lr=2e-5
+                codePath: training/train.py
+                codePathLocal: training/train.py
+                cpu_count: 32
+                cpu_count_logical: 64
+                cudaVersion: "12.7"
+                disk:
+                    /:
+                        total: "1967317549056"
+                        used: "1963017601024"
+                email: 875797066@qq.com
+                executable: /root/miniconda3/envs/mifnet/bin/python
+                git:
+                    commit: 87702140d912151f1aa551b5381152b23db6d2e5
+                    remote: https://github.com/lyp-deeplearning/MIFNet.git
+                gpu: NVIDIA GeForce RTX 4090
+                gpu_count: 3
+                gpu_nvidia:
+                    - architecture: Ada
+                      cudaCores: 16384
+                      memoryTotal: "25757220864"
+                      name: NVIDIA GeForce RTX 4090
+                      uuid: GPU-8f3d532f-d86f-b1a2-2a79-031fd890cd56
+                    - architecture: Ada
+                      cudaCores: 16384
+                      memoryTotal: "25757220864"
+                      name: NVIDIA GeForce RTX 4090
+                      uuid: GPU-b719ab8b-1f54-7bc8-f978-464ec52adb04
+                    - architecture: Ada
+                      cudaCores: 16384
+                      memoryTotal: "25757220864"
+                      name: NVIDIA GeForce RTX 4090
+                      uuid: GPU-121e8db5-f2b4-d434-58d2-4327883dcb92
+                host: fe06c1bb81af
+                memory:
+                    total: "540642717696"
+                os: Linux-6.8.0-56-generic-x86_64-with-glibc2.35
+                program: /home/disk1/MIFNet/training/train.py
+                python: CPython 3.10.19
+                root: /home/disk1/MIFNet/outputs/training/swinmatcherbit_all_official_finetune_ens2
+                startedAt: "2026-07-10T17:46:19.417858Z"
+                writerId: 0cv7rwe05wuc94bvn8vcjb0xjm43x8hv
+        m: []
+        python_version: 3.10.19
+        t:
+            "1":
+                - 1
+                - 11
+                - 49
+                - 71
+                - 79
+            "2":
+                - 1
+                - 5
+                - 11
+                - 41
+                - 49
+                - 53
+                - 71
+                - 79
+                - 83
+            "3":
+                - 13
+                - 16
+                - 61
+            "4": 3.10.19
+            "5": 0.28.0
+            "6": 4.29.2
+            "12": 0.28.0
+            "13": linux-x86_64
+benchmarks:
+    value:
+        minima_homo:
+            data:
+                batch_size: 1
+                name: manifest_homography
+                num_workers: 0
+                preprocessing:
+                    resize: 768
+                    side: long
+                shuffle_training: false
+                test_manifest: /home/disk1/SwinMatcher/manifests/test_SwinMatcherBIT_gt.jsonl
+            eval:
+                auc_thresholds:
+                    - 1
+                    - 3
+                    - 5
+                    - 7
+                    - 10
+                    - 15
+                    - 20
+                coord: original
+                match_acc_thresholds:
+                    - 1
+                    - 3
+                    - 5
+                max_iters: 10000
+                min_matches: 4
+                ransac_conf: 0.999
+                ransac_th: 3
+                val_test_same_set: true
+data:
+    value:
+        batch_size: 4
+        name: manifest_homography
+        num_workers: 4
+        preprocessing:
+            resize: 768
+            side: long
+        shuffle_training: true
+        train_manifest: /home/disk1/SwinMatcher/manifests/train_SwinMatcherBIT_gt.jsonl
+data_val:
+    value:
+        batch_size: 1
+        filter_split: false
+        name: manifest_homography
+        num_workers: 0
+        preprocessing:
+            resize: 768
+            side: long
+        shuffle_training: false
+        val_manifest: /home/disk1/SwinMatcher/manifests/test_SwinMatcherBIT_gt.jsonl
+model:
+    value:
+        extractor:
+            detection_threshold: 0.01
+            force_num_keypoints: true
+            max_num_keypoints: 512
+            name: extractors.xfeat
+            nms_radius: 5
+            trainable: false
+        ground_truth:
+            name: matchers.homography_matcher
+            th_negative: 3
+            th_positive: 3
+        matcher:
+            checkpointed: true
+            covariance_type: diag
+            filter_threshold: 0.1
+            flash: false
+            gmm_dtype: float64
+            gmm_random_state: 42
+            input_dim: 64
+            name: matchers.mifnet
+            reg_covar: 0.0001
+        name: two_view_pipeline
+        sd_feature:
+            ensemble_size: 2
+            img_size: 768
+            t: 0
+            up_ft_index: 1
+train:
+    value:
+        best_key: loss/total
+        clip_grad: null
+        dataset_callback_fn: null
+        dataset_callback_on_val: false
+        epochs: 8
+        eval_every_iter: 200
+        init_weights: /home/disk1/MIFNet/checkpoints/mifnet_remote_xfeat.tar
+        keep_last_checkpoints: 10
+        load_experiment: null
+        log_every_iter: 20
+        log_grad_every_iter: null
+        lr: 2e-05
+        lr_scaling:
+            - - 100
+              - - dampingnet.const
+        lr_schedule:
+            exp_div_10: 10
+            factor: 1
+            on_epoch: true
+            start: 3
+            type: exp
+        median_metrics: []
+        opt_regexp: null
+        optimizer: adam
+        plot: null
+        progress_bar: true
+        save_every_iter: 200
+        seed: 0
+        submodules: []
+        test_every_epoch: 1
+        visualization:
+            enabled: true
+            max_matches: 200

@@ -398,6 +398,11 @@ class MIFNet(nn.Module):
         "gmm_covariance_type": "diag",
         "gmm_reg_covar": 1e-4,
         "gmm_random_state": 42,
+        "gmm_num_clusters": 5,
+        # Auxiliary semantic regularization.  Set both weights to 0 to
+        # ablate GMM without changing the matcher architecture.
+        "semantic_intra_weight": 5.0,
+        "semantic_inter_weight": 0.1,
         "loss": {
             "gamma": 1.0,
             "fn": "nll",
@@ -547,6 +552,10 @@ class MIFNet(nn.Module):
         encoding0 = self.posenc(kpts0)
         encoding1 = self.posenc(kpts1)
 
+        # GMM 仅用于训练时的辅助约束；验证/推理没有使用其标签或中心。
+        semantic_loss0 = sem0.new_zeros(b)
+        semantic_loss1 = sem1.new_zeros(b)
+
         # i=0：语义聚合 + GMM，再与几何逐元素相加；i=1..9：融合特征继续图注意力。
         all_desc0, all_desc1 = [], []
         token0, token1 = None, None
@@ -555,16 +564,6 @@ class MIFNet(nn.Module):
             if self.conf.checkpointed and self.training:
                 if (i == 0):
                     sem0, sem1 = checkpoint(self.transformers[i],sem0, sem1, encoding0, encoding1)
-                    # labels [B,N]；centers [B,5,256]。center 当前未直接参与后续计算。
-                    sem_label0, sem_center0 = self.get_sklearn_gmm(sem0, 5)
-                    sem_label1, sem_center1 = self.get_sklearn_gmm(sem1, 5)
-                    intra_loss_0, inter_loss_0 = self.compute_intra_inter_loss(sem_label0, \
-                                                                               sem0)
-                    intra_loss_1, inter_loss_1 = self.compute_intra_inter_loss(sem_label1, \
-                                                                               sem1)  
-                    intra_loss_0 = intra_loss_0 + inter_loss_0 * 0.02
-                    intra_loss_1 = intra_loss_1 + inter_loss_1 * 0.02
-                    
                     # 语义与几何位于同一 256 维空间，融合结果仍为 [B,N,256]。
                     desc0 = sem0 + geo0
                     desc1 = sem1 + geo1
@@ -575,18 +574,11 @@ class MIFNet(nn.Module):
                     sem0, sem1 = self.transformers[i](sem0, sem1, encoding0, encoding1)
                     desc0 = sem0 + geo0
                     desc1 = sem1 + geo1
-
-                    sem_label0, sem_center0 = self.get_sklearn_gmm(sem0, 5)
-                    sem_label1, sem_center1 = self.get_sklearn_gmm(sem1, 5)
-                    intra_loss_0, inter_loss_0 = self.compute_intra_inter_loss(sem_label0, \
-                                                                               sem0)
-                    intra_loss_1, inter_loss_1 = self.compute_intra_inter_loss(sem_label1, \
-                                                                               sem1)  
-                    intra_loss_0 = intra_loss_0 + inter_loss_0 * 0.02
-                    intra_loss_1 = intra_loss_1 + inter_loss_1 * 0.02
-                    
                 else:
                     desc0, desc1 = self.transformers[i](desc0, desc1, encoding0, encoding1)
+
+            if i == 0 and self.training:
+                semantic_loss0, semantic_loss1 = self._semantic_regularization(sem0, sem1)
             
            
             # 训练保存 L=10 层用于深监督；验证只保存最后一层。
@@ -620,8 +612,8 @@ class MIFNet(nn.Module):
             "log_assignment": scores,
             "prune0": prune0,
             "prune1": prune1,
-            "intra_loss0": intra_loss_0,
-            "intra_loss1": intra_loss_1,
+            "semantic_loss0": semantic_loss0,
+            "semantic_loss1": semantic_loss1,
         }
 
         return pred
@@ -715,6 +707,29 @@ class MIFNet(nn.Module):
         concat_sem_centers = torch.cat(center_list, dim=0)
         return concat_sem_labels, concat_sem_centers
 
+    def _semantic_regularization(self, sem0, sem1):
+        """计算可选的 GMM 类内/类间辅助项。
+
+        GMM 和类间约束使用相同的 K，避免旧实现中 ``GMM=5``、
+        ``loss=4`` 导致一类 token 没有类内监督。两项权重都为 0 时
+        跳过 sklearn 调用，作为干净的 no-GMM 消融。
+        """
+        intra_weight = float(self.conf.semantic_intra_weight)
+        inter_weight = float(self.conf.semantic_inter_weight)
+        zeros = sem0.new_zeros(sem0.shape[0])
+        if intra_weight == 0.0 and inter_weight == 0.0:
+            return zeros, zeros.clone()
+
+        num_clusters = int(self.conf.gmm_num_clusters)
+        labels0, _ = self.get_sklearn_gmm(sem0, num_clusters)
+        labels1, _ = self.get_sklearn_gmm(sem1, num_clusters)
+        intra0, inter0 = self.compute_intra_inter_loss(labels0, sem0, num_clusters)
+        intra1, inter1 = self.compute_intra_inter_loss(labels1, sem1, num_clusters)
+        return (
+            intra_weight * intra0 + inter_weight * inter0,
+            intra_weight * intra1 + inter_weight * inter1,
+        )
+
 
     def _get_sample_num(self, x, min_sample):
         """
@@ -737,14 +752,12 @@ class MIFNet(nn.Module):
        
     
     # (4) Compute intra-class and inter-class losses using PyTorch
-    def compute_intra_inter_loss(self, labels, features):
+    def compute_intra_inter_loss(self, labels, features, num_clusters):
         """由 GMM 标签计算类内紧凑与类间分离损失，二者输出均为 [B]。
 
-        注意：原实现固定 num_clusters=4，而上游 GMM 使用 K=5；这里保留原行为，
-        只明确标注这项实现差异，避免在阅读数据流时误认为两者一致。
+        ``num_clusters`` 必须与生成 ``labels`` 的 GMM K 一致。
         """
         batch_size, num_points, feature_dim = features.shape
-        num_clusters = 4
 
         intra_loss_list = []
         inter_loss_list = []
@@ -855,13 +868,12 @@ class MIFNet(nn.Module):
         # confidences
         if self.training:
             # total = 多层匹配 NLL + token confidence + 两张图的 GMM 语义损失。
-            sem_loss_0 = pred["intra_loss0"]
-            sem_loss_1 = pred["intra_loss1"]
-            #  base是设置的5，现在测试一下=10会怎么样,20
-            losses["total"] = losses["total"] + 5 * sem_loss_0 + 5 * sem_loss_1
+            losses["total"] = (
+                losses["total"]
+                + pred["semantic_loss0"]
+                + pred["semantic_loss1"]
+            )
             losses["total"] = losses["total"] + losses["confidence"]
-        # print("total loss:", losses["total"])
-        # print("intra_loss0:", 5 * sem_loss_0 + 5 * sem_loss_1)
         if not self.training:
             # add metrics
             metrics = matcher_metrics(pred, data)

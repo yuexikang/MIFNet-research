@@ -179,8 +179,11 @@ from PIL import Image
 
 class sd_feature_extractor:
     def __init__(self, config, feature_dim = 256) -> None:
-        self.dift = SDFeaturizer4Eval()
         self.config = config
+        self.images_per_forward = max(1, int(config.get("images_per_forward", 1)))
+        self.dift = SDFeaturizer4Eval(
+            attention_slicing=bool(config.get("attention_slicing", True))
+        )
         self.gmm_cluster_ = True
         self.feature_dim = feature_dim
         self.capture_visuals = False
@@ -192,56 +195,35 @@ class sd_feature_extractor:
         DIFT 稠密语义图 -> 关键点语义描述子。
 
         输入 image_list["image"]: [B,3,H,W]；keypoint_list: [B,N,2]。
-        Stable Diffusion 每次处理一张图，输出 feat: [1,1280,96,96]；
-        在 N 个关键点处 grid_sample 后得到 relation: [B,N,1280]。
+        Stable Diffusion 每次处理 ``images_per_forward`` 张图，输出
+        feat: [B,1280,96,96]；在 N 个关键点处 grid_sample 后得到
+        relation: [B,N,1280]。
         """
-        # stable diffusion接口好像只能处理一张图片单次
-        des_list = []
+        images = image_list["image"]
         feature_maps = []
-        class_labels = []
-        center_list = []
-        for index in range(image_list['image'].shape[0]):
-            img = image_list['image'][index,:,:,:] # shape,(3,768,768)
-            w, h = img.shape[1], img.shape[2]
-            # 将张量数据归一化到[0, 255]并转换为uint8
-           
-            img_normalized = (img - img.min()) / (img.max() - img.min()) * 255
-            img_normalized = img_normalized.byte()
-            # 改变形状为(768, 768, 3)
-            img_normalized = img_normalized.transpose(0, 1).transpose(1, 2).cpu().numpy()
-            # 转换为PIL图像
-            img_normalized = Image.fromarray(img_normalized)   
-            coord_query = keypoint_list[index,:,:] 
-            c = torch.Tensor([(w - 1) / 2., (h - 1) / 2.]).to(coord_query.device).float()
-            coord_norm_q= (coord_query - c) / c # -1:1, [1,780,2] 
-            coord_norm_q = coord_norm_q.unsqueeze(0) 
-            
-            # DIFT 的 up_ft_index=1 在当前 SD v2.1 实现中输出 [1,1280,96,96]。
-            feat = self.dift.forward(img_normalized,
-                                    img_size=(self.config['img_size'], self.config['img_size']),
-                                    t=self.config['t'],
-                                    up_ft_index=self.config['up_ft_index'],
-                                    ensemble_size=self.config['ensemble_size'])
-            if self.capture_visuals:
-                feature_maps.append(feat.detach())
-            feat_q = F.grid_sample(
-                feat, coord_norm_q.unsqueeze(2), align_corners=False
-            ).squeeze(-1)  # [1,1280,N]
-            feat_q = feat_q.transpose(1, 2)  # [1,N,1280]
-            des_list.append(feat_q)
-            if (self.gmm_cluster_ == False):
-                # feat_q: [1, 512,1280]
-                reduce_feature_q = reduce_dimensionality(feat_q.squeeze().cpu().numpy(), self.feature_dim)
-                # labels:[512, ], centers_a : [5,256]
-                #find_K(reduce_feature_q) 选择5看上去是合适的
-                labels_a, centers_a = gmm_clustering(reduce_feature_q, 5)
-                class_labels.append(labels_a.unsqueeze(0))
-                center_list.append(centers_a.unsqueeze(0))
-                
-           
-        concatenated_tensor = torch.cat(des_list, dim=0)
+        for start in range(0, images.shape[0], self.images_per_forward):
+            image_chunk = images[start : start + self.images_per_forward]
+            feature_maps.append(
+                self.dift.forward_batch(
+                    image_chunk,
+                    img_size=(self.config["img_size"], self.config["img_size"]),
+                    t=self.config["t"],
+                    up_ft_index=self.config["up_ft_index"],
+                    ensemble_size=self.config["ensemble_size"],
+                )
+            )
+
+        # DIFT 的 up_ft_index=1 在当前 SD v2.1 实现中输出 [B,1280,96,96]。
+        features = torch.cat(feature_maps, dim=0)
+        h, w = images.shape[-2:]
+        center = keypoint_list.new_tensor([(w - 1) / 2.0, (h - 1) / 2.0])
+        coord_norm_q = (keypoint_list - center) / center
+        feat_q = F.grid_sample(
+            features, coord_norm_q.unsqueeze(2), align_corners=False
+        ).squeeze(-1)
+        concatenated_tensor = feat_q.transpose(1, 2)  # [B,N,1280]
         self.last_feature_maps = (
-            torch.cat(feature_maps, dim=0) if self.capture_visuals else None
+            features.detach() if self.capture_visuals else None
         )
         # concat_sem_labels: [4, 512]; concat_sem_centers: [4, 5, 256]
        

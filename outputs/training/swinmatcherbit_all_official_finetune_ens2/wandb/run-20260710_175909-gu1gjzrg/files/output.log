@@ -1,0 +1,173 @@
+wandb: Detected [huggingface_hub.inference] in use.
+wandb: Use W&B Weave for improved LLM call tracing. Install Weave with `pip install weave` then add `import weave` to the top of your script.
+wandb: For more information, check out the docs at: https://weave-docs.wandb.ai
+[07/10/2026 17:59:16 training INFO] Initializing model two_view_pipeline
+===debug two_view_pipeline
+===debug ['two_view_pipeline', 'training.models.two_view_pipeline', 'training.models.extractors.two_view_pipeline', 'training.models.matchers.two_view_pipeline']
+===debug extractors.xfeat
+===debug ['extractors.xfeat', 'training.models.extractors.xfeat', 'training.models.extractors.extractors.xfeat', 'training.models.matchers.extractors.xfeat']
+===debug matchers.mifnet
+===debug ['matchers.mifnet', 'training.models.matchers.mifnet', 'training.models.extractors.matchers.mifnet', 'training.models.matchers.matchers.mifnet']
+===debug matchers.homography_matcher
+===debug ['matchers.homography_matcher', 'training.models.matchers.homography_matcher', 'training.models.extractors.matchers.homography_matcher', 'training.models.matchers.matchers.homography_matcher']
+[07/10/2026 17:59:20 training INFO] Model initialized and moved to cuda
+匹配的键数量：409
+未匹配的键数量（模型 a 中的未匹配键）：0
+未匹配的键数量（模型 b 中的未匹配键）：0
+[07/10/2026 17:59:20 training INFO] Parameters with scaled learning rate:
+{}
+[07/10/2026 17:59:20 training INFO] Training with mixed_precision=None
+[07/10/2026 17:59:20 training INFO] Starting training with configuration:
+data:
+  name: manifest_homography
+  train_manifest: /home/disk1/SwinMatcher/manifests/train_SwinMatcherBIT_gt.jsonl
+  batch_size: 4
+  num_workers: 4
+  shuffle_training: true
+  preprocessing:
+    resize: 768
+    side: long
+data_val:
+  name: manifest_homography
+  val_manifest: /home/disk1/SwinMatcher/manifests/test_SwinMatcherBIT_gt.jsonl
+  filter_split: false
+  batch_size: 1
+  num_workers: 0
+  shuffle_training: false
+  preprocessing:
+    resize: 768
+    side: long
+model:
+  name: two_view_pipeline
+  extractor:
+    name: extractors.xfeat
+    max_num_keypoints: 512
+    force_num_keypoints: true
+    detection_threshold: 0.01
+    nms_radius: 5
+    trainable: false
+  ground_truth:
+    name: matchers.homography_matcher
+    th_positive: 3
+    th_negative: 3
+  matcher:
+    name: matchers.mifnet
+    filter_threshold: 0.1
+    flash: false
+    checkpointed: true
+    input_dim: 64
+    covariance_type: diag
+    reg_covar: 0.0001
+    gmm_dtype: float64
+    gmm_random_state: 42
+  sd_feature:
+    img_size: 768
+    t: 0
+    up_ft_index: 1
+    ensemble_size: 2
+train:
+  seed: 0
+  epochs: 8
+  optimizer: adam
+  opt_regexp: null
+  optimizer_options: {}
+  lr: 2.0e-05
+  lr_schedule:
+    type: exp
+    start: 3
+    exp_div_10: 10
+    on_epoch: true
+    factor: 1.0
+    options: {}
+  lr_scaling:
+  - - 100
+    - - dampingnet.const
+  eval_every_iter: 200
+  save_every_iter: 200
+  log_every_iter: 20
+  log_grad_every_iter: null
+  test_every_epoch: 1
+  keep_last_checkpoints: 10
+  load_experiment: null
+  init_weights: /home/disk1/MIFNet/checkpoints/mifnet_remote_xfeat.tar
+  median_metrics: []
+  recall_metrics: {}
+  pr_metrics: {}
+  best_key: loss/total
+  dataset_callback_fn: null
+  dataset_callback_on_val: false
+  clip_grad: null
+  pr_curves: {}
+  plot: null
+  progress_bar: true
+  visualization:
+    enabled: true
+    max_matches: 200
+  submodules: []
+benchmarks:
+  minima_homo:
+    data:
+      name: manifest_homography
+      test_manifest: /home/disk1/SwinMatcher/manifests/test_SwinMatcherBIT_gt.jsonl
+      batch_size: 1
+      num_workers: 0
+      shuffle_training: false
+      preprocessing:
+        resize: 768
+        side: long
+    eval:
+      coord: original
+      ransac_th: 3.0
+      ransac_conf: 0.999
+      max_iters: 10000
+      min_matches: 4
+      val_test_same_set: true
+      auc_thresholds:
+      - 1
+      - 3
+      - 5
+      - 7
+      - 10
+      - 15
+      - 20
+      match_acc_thresholds:
+      - 1
+      - 3
+      - 5
+
+[07/10/2026 17:59:20 training INFO] Starting epoch 0
+Train 1/8:   0%|          | 0/5621 [00:00<?, ?it/s][07/10/2026 17:59:28 training INFO] [E 0 | it 0] loss {total 6.143E+00, last 4.404E+00, assignment_nll 4.404E+00, nll_pos 8.102E+00, nll_neg 7.049E-01, num_matchable 1.550E+01, num_unmatchable 4.924E+02, confidence 1.849E-01, row_norm 7.220E-01}
+Train 1/8:   0%|          | 20/5621 [01:08<4:53:16,  3.14s/it, loss=6.5730, last=4.9395, lr=2.00e-05, step=20/5621][07/10/2026 18:00:32 training INFO] [E 0 | it 20] loss {total 6.690E+00, last 5.145E+00, assignment_nll 5.145E+00, nll_pos 9.232E+00, nll_neg 1.058E+00, num_matchable 1.600E+01, num_unmatchable 4.935E+02, confidence 1.402E-01, row_norm 4.108E-01}
+Train 1/8:   1%|          | 40/5621 [02:12<4:53:59,  3.16s/it, loss=6.0137, last=5.2759, lr=2.00e-05, step=40/5621][07/10/2026 18:01:36 training INFO] [E 0 | it 40] loss {total 5.941E+00, last 4.487E+00, assignment_nll 4.487E+00, nll_pos 7.982E+00, nll_neg 9.920E-01, num_matchable 1.875E+01, num_unmatchable 4.920E+02, confidence 1.653E-01, row_norm 4.784E-01}
+Train 1/8:   1%|1         | 60/5621 [03:15<4:51:41,  3.15s/it, loss=4.8359, last=3.7859, lr=2.00e-05, step=60/5621][07/10/2026 18:02:39 training INFO] [E 0 | it 60] loss {total 5.659E+00, last 4.247E+00, assignment_nll 4.247E+00, nll_pos 7.586E+00, nll_neg 9.083E-01, num_matchable 1.925E+01, num_unmatchable 4.860E+02, confidence 1.867E-01, row_norm 5.215E-01}
+Train 1/8:   1%|1         | 80/5621 [04:23<5:09:41,  3.35s/it, loss=5.7163, last=4.5276, lr=2.00e-05, step=80/5621][07/10/2026 18:03:47 training INFO] [E 0 | it 80] loss {total 8.995E+00, last 7.348E+00, assignment_nll 7.348E+00, nll_pos 1.369E+01, nll_neg 1.008E+00, num_matchable 1.525E+01, num_unmatchable 4.949E+02, confidence 5.458E-02, row_norm 4.079E-01}
+Train 1/8:   2%|1         | 100/5621 [05:29<5:09:50,  3.37s/it, loss=6.4275, last=5.0328, lr=2.00e-05, step=100/5621][07/10/2026 18:04:53 training INFO] [E 0 | it 100] loss {total 5.542E+00, last 4.243E+00, assignment_nll 4.243E+00, nll_pos 7.516E+00, nll_neg 9.689E-01, num_matchable 1.900E+01, num_unmatchable 4.902E+02, confidence 1.803E-01, row_norm 5.282E-01}
+Train 1/8:   2%|2         | 120/5621 [06:35<4:52:26,  3.19s/it, loss=5.6708, last=4.3773, lr=2.00e-05, step=120/5621][07/10/2026 18:05:59 training INFO] [E 0 | it 120] loss {total 5.971E+00, last 5.256E+00, assignment_nll 5.256E+00, nll_pos 9.550E+00, nll_neg 9.623E-01, num_matchable 1.775E+01, num_unmatchable 4.905E+02, confidence 9.263E-02, row_norm 4.668E-01}
+Train 1/8:   2%|2         | 140/5621 [07:41<4:57:21,  3.26s/it, loss=4.4761, last=3.2951, lr=2.00e-05, step=140/5621][07/10/2026 18:07:05 training INFO] [E 0 | it 140] loss {total 5.954E+00, last 4.817E+00, assignment_nll 4.817E+00, nll_pos 8.652E+00, nll_neg 9.818E-01, num_matchable 1.650E+01, num_unmatchable 4.935E+02, confidence 1.111E-01, row_norm 4.524E-01}
+Train 1/8:   3%|2         | 160/5621 [08:47<5:02:09,  3.32s/it, loss=4.2004, last=3.1198, lr=2.00e-05, step=160/5621][07/10/2026 18:08:11 training INFO] [E 0 | it 160] loss {total 6.358E+00, last 5.646E+00, assignment_nll 5.646E+00, nll_pos 1.032E+01, nll_neg 9.692E-01, num_matchable 1.425E+01, num_unmatchable 4.936E+02, confidence 8.656E-02, row_norm 4.540E-01}
+Train 1/8:   3%|3         | 180/5621 [09:51<4:52:38,  3.23s/it, loss=4.9014, last=3.8680, lr=2.00e-05, step=180/5621][07/10/2026 18:09:15 training INFO] [E 0 | it 180] loss {total 4.179E+00, last 3.105E+00, assignment_nll 3.105E+00, nll_pos 5.523E+00, nll_neg 6.868E-01, num_matchable 1.500E+01, num_unmatchable 4.928E+02, confidence 2.307E-01, row_norm 7.127E-01}
+Train 1/8:   4%|3         | 200/5621 [10:57<4:58:51,  3.31s/it, loss=4.3095, last=3.0099, lr=2.00e-05, step=200/5621][07/10/2026 18:10:21 training INFO] [E 0 | it 200] loss {total 5.356E+00, last 4.598E+00, assignment_nll 4.598E+00, nll_pos 8.216E+00, nll_neg 9.793E-01, num_matchable 1.100E+01, num_unmatchable 4.990E+02, confidence 1.228E-01, row_norm 4.606E-01}
+Validation:  41%|####1     | 413/1000 [05:56<08:27,  1.16it/s, loss=2.7234, acc=0.866, recall=0.300]
+Train 1/8:   4%|3         | 200/5621 [16:57<7:39:38,  5.09s/it, loss=5.3562, last=4.5976, lr=2.00e-05, step=201/5621]
+Traceback (most recent call last):
+  File "/home/disk1/MIFNet/training/train.py", line 892, in <module>
+    main_worker(0, conf, output_dir, args)
+  File "/home/disk1/MIFNet/training/train.py", line 817, in main_worker
+    training(rank, conf, output_dir, args)
+  File "/home/disk1/MIFNet/training/train.py", line 759, in training
+    results, _, _ = do_evaluation(
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 115, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/disk1/MIFNet/training/train.py", line 105, in do_evaluation
+    losses, metrics = loss_fn(pred, data)
+  File "/home/disk1/MIFNet/training/models/two_view_pipeline.py", line 164, in loss
+    losses_, metrics_ = getattr(self, k).loss(pred, {**pred, **data})
+  File "/home/disk1/MIFNet/training/models/matchers/mifnet.py", line 822, in loss
+    nll, gt_weights, loss_metrics = self.loss_fn(loss_params(pred, -1), data)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1501, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/disk1/MIFNet/training/models/utils/losses.py", line 47, in forward
+    weights = self.loss_fn(log_assignment, data)
+  File "/home/disk1/MIFNet/training/models/utils/losses.py", line 78, in nll_loss
+    weights[:, -1, :m] = neg1
+RuntimeError: The expanded size of the tensor (352) must match the existing size (351) at non-singleton dimension 1.  Target sizes: [1, 352].  Tensor sizes: [351]

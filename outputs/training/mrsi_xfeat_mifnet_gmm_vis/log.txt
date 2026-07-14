@@ -1,0 +1,202 @@
+[07/10/2026 06:17:22 training INFO] Using device cuda
+/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/accelerate/utils/torch_xla.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  import pkg_resources
+[07/10/2026 06:17:23 training.datasets.base_dataset INFO] Creating dataset ManifestHomographyDataset
+[07/10/2026 06:17:23 training.datasets.manifest_homography INFO] ManifestHomographyDataset split sizes: train=600, val=0, test=0
+[07/10/2026 06:17:23 training.datasets.base_dataset INFO] Creating dataset ManifestHomographyDataset
+[07/10/2026 06:17:23 training.datasets.manifest_homography INFO] ManifestHomographyDataset split sizes: train=0, val=400, test=0
+[07/10/2026 06:17:23 training INFO] Training loader has 300 batches
+[07/10/2026 06:17:23 training INFO] Validation loader has 200 batches
+wandb: [wandb.login()] Loaded credentials for https://api.wandb.ai from /root/.netrc.
+wandb: W&B API key is configured. Use `wandb login --relogin` to force relogin
+wandb: setting up run wb67bghd
+wandb: Tracking run with wandb version 0.28.0
+wandb: Run data is saved locally in /home/disk1/MIFNet/outputs/training/mrsi_xfeat_mifnet_gmm_vis/wandb/run-20260710_061729-wb67bghd
+wandb: Run `wandb offline` to turn off syncing.
+wandb: Syncing run mrsi_xfeat_mifnet_gmm_vis
+wandb: ⭐️ View project at https://wandb.ai/xikangyue-east-china-normal-university/mifnet
+wandb: 🚀 View run at https://wandb.ai/xikangyue-east-china-normal-university/mifnet/runs/wb67bghd
+wandb: Detected [huggingface_hub.inference] in use.
+wandb: Use W&B Weave for improved LLM call tracing. Install Weave with `pip install weave` then add `import weave` to the top of your script.
+wandb: For more information, check out the docs at: https://weave-docs.wandb.ai
+[07/10/2026 06:17:36 training INFO] Initializing model two_view_pipeline
+===debug two_view_pipeline
+===debug ['two_view_pipeline', 'training.models.two_view_pipeline', 'training.models.extractors.two_view_pipeline', 'training.models.matchers.two_view_pipeline']
+===debug extractors.xfeat
+===debug ['extractors.xfeat', 'training.models.extractors.xfeat', 'training.models.extractors.extractors.xfeat', 'training.models.matchers.extractors.xfeat']
+===debug matchers.mifnet
+===debug ['matchers.mifnet', 'training.models.matchers.mifnet', 'training.models.extractors.matchers.mifnet', 'training.models.matchers.matchers.mifnet']
+===debug matchers.homography_matcher
+===debug ['matchers.homography_matcher', 'training.models.matchers.homography_matcher', 'training.models.extractors.matchers.homography_matcher', 'training.models.matchers.matchers.homography_matcher']
+[07/10/2026 06:17:41 training INFO] Model initialized and moved to cuda
+匹配的键数量：250
+未匹配的键数量（模型 a 中的未匹配键）：159
+未匹配的键数量（模型 b 中的未匹配键）：10
+[07/10/2026 06:17:41 training INFO] Parameters with scaled learning rate:
+{}
+[07/10/2026 06:17:41 training INFO] Training with mixed_precision=None
+[07/10/2026 06:17:41 training INFO] Starting training with configuration:
+data:
+  name: manifest_homography
+  train_manifest: /home/disk1/Data/remote_archive/manifests/train_MRSI_expanded_gt.jsonl
+  batch_size: 2
+  num_workers: 0
+  shuffle_training: true
+  preprocessing:
+    resize: 768
+    side: long
+data_val:
+  name: manifest_homography
+  val_manifest: /home/disk1/Data/remote_archive/manifests/val_MRSI_proposed_gt.jsonl
+  batch_size: 2
+  num_workers: 0
+  shuffle_training: false
+  preprocessing:
+    resize: 768
+    side: long
+model:
+  name: two_view_pipeline
+  extractor:
+    name: extractors.xfeat
+    max_num_keypoints: 512
+    force_num_keypoints: true
+    detection_threshold: 0.01
+    nms_radius: 5
+    trainable: false
+  ground_truth:
+    name: matchers.homography_matcher
+    th_positive: 3
+    th_negative: 3
+  matcher:
+    name: matchers.mifnet
+    filter_threshold: 0.1
+    flash: false
+    checkpointed: true
+    input_dim: 64
+    gmm_covariance_type: diag
+    gmm_reg_covar: 0.0001
+    gmm_random_state: 42
+  sd_feature:
+    img_size: 768
+    t: 0
+    up_ft_index: 1
+    ensemble_size: 1
+train:
+  seed: 0
+  epochs: 10
+  optimizer: adam
+  opt_regexp: null
+  optimizer_options: {}
+  lr: 0.0002
+  lr_schedule:
+    type: exp
+    start: 5
+    exp_div_10: 10
+    on_epoch: true
+    factor: 1.0
+    options: {}
+  lr_scaling:
+  - - 100
+    - - dampingnet.const
+  eval_every_iter: 100
+  save_every_iter: 100
+  log_every_iter: 10
+  log_grad_every_iter: null
+  test_every_epoch: 1
+  keep_last_checkpoints: 10
+  load_experiment: null
+  init_weights: /home/disk1/MIFNet/checkpoints/superpoint_lightglue.pth
+  median_metrics: []
+  recall_metrics: {}
+  pr_metrics: {}
+  best_key: loss/total
+  dataset_callback_fn: null
+  dataset_callback_on_val: false
+  clip_grad: null
+  pr_curves: {}
+  plot: null
+  visualization:
+    enabled: true
+    max_matches: 200
+  submodules: []
+benchmarks:
+  minima_homo:
+    data:
+      name: manifest_homography
+      test_manifest: /home/disk1/Data/remote_archive/manifests/test_MRSI_proposed_gt.jsonl
+      batch_size: 1
+      num_workers: 0
+      shuffle_training: false
+      preprocessing:
+        resize: 768
+        side: long
+    eval:
+      coord: preprocessed
+      ransac_th: 3.0
+      ransac_conf: 0.999
+      max_iters: 10000
+      min_matches: 4
+      auc_thresholds:
+      - 1
+      - 3
+      - 5
+      - 7
+      - 10
+      - 15
+      - 20
+      match_acc_thresholds:
+      - 1
+      - 3
+      - 5
+      plot:
+        enabled: false
+
+[07/10/2026 06:17:41 training INFO] Starting epoch 0
+[07/10/2026 06:17:47 training INFO] [E 0 | it 0] loss {total 9.901E+00, last 7.579E+00, assignment_nll 7.579E+00, nll_pos 1.427E+01, nll_neg 8.906E-01, num_matchable 2.600E+01, num_unmatchable 4.802E+02, confidence 5.271E-01, row_norm 4.933E-01}
+[07/10/2026 06:18:01 training INFO] [E 0 | it 10] loss {total 7.479E+00, last 6.460E+00, assignment_nll 6.460E+00, nll_pos 1.185E+01, nll_neg 1.071E+00, num_matchable 2.700E+01, num_unmatchable 4.812E+02, confidence 4.065E-01, row_norm 3.423E-01}
+[07/10/2026 06:18:14 training INFO] [E 0 | it 20] loss {total 6.838E+00, last 6.297E+00, assignment_nll 6.297E+00, nll_pos 1.108E+01, nll_neg 1.517E+00, num_matchable 2.400E+01, num_unmatchable 4.855E+02, confidence 2.073E-01, row_norm 2.220E-01}
+[07/10/2026 06:18:26 training INFO] [E 0 | it 30] loss {total 7.194E+00, last 6.571E+00, assignment_nll 6.571E+00, nll_pos 1.237E+01, nll_neg 7.774E-01, num_matchable 2.250E+01, num_unmatchable 4.838E+02, confidence 1.507E-01, row_norm 4.724E-01}
+[07/10/2026 06:18:39 training INFO] [E 0 | it 40] loss {total 6.912E+00, last 6.428E+00, assignment_nll 6.428E+00, nll_pos 1.155E+01, nll_neg 1.308E+00, num_matchable 1.750E+01, num_unmatchable 4.932E+02, confidence 1.096E-01, row_norm 2.806E-01}
+[07/10/2026 06:18:51 training INFO] Caught keyboard interrupt signal, will terminate
+[07/10/2026 06:22:58 training INFO] [Validation] {match_recall 0.000E+00, match_precision 0.000E+00, accuracy 9.474E-01, average_precision 0.000E+00, loss/total 5.885E+00, loss/last 5.885E+00, loss/assignment_nll 5.885E+00, loss/nll_pos 1.094E+01, loss/nll_neg 8.322E-01, loss/num_matchable 2.679E+01, loss/num_unmatchable 4.803E+02, loss/row_norm 4.637E-01}
+[07/10/2026 06:22:58 training.utils.experiments INFO] Saving checkpoint checkpoint_best.tar
+[07/10/2026 06:22:59 training INFO] New best val: loss/total=5.88465307712555
+[07/10/2026 06:23:01 training INFO] Saved validation visualizations to /home/disk1/MIFNet/outputs/training/mrsi_xfeat_mifnet_gmm_vis/visualizations/iter_00000098
+[07/10/2026 06:23:08 training.utils.experiments INFO] Saving checkpoint checkpoint_0_49_interrupted.tar
+[07/10/2026 06:23:08 training INFO] Finished training on process 0.
+wandb: updating run metadata
+wandb: uploading config.yaml; uploading media/images/visualizations/dift_features_98_20d4dc852839d3f1f89a.png; uploading media/images/visualizations/pre_similarity_features_98_5b6b521d7dce63eb7fb5.png; uploading media/images/visualizations/matches_98_7a379a44968fc27c223e.png; uploading output.log (+ 1 more)
+wandb: uploading media/images/visualizations/dift_features_98_20d4dc852839d3f1f89a.png; uploading media/images/visualizations/pre_similarity_features_98_5b6b521d7dce63eb7fb5.png; uploading media/images/visualizations/matches_98_7a379a44968fc27c223e.png
+wandb: uploading media/images/visualizations/pre_similarity_features_98_5b6b521d7dce63eb7fb5.png
+wandb: uploading history steps 5-5, summary, console lines 146-147
+wandb: 
+wandb: Run history:
+wandb:                train/epoch ▁▁▁▁▁
+wandb:  train/loss/assignment_nll █▂▁▂▂
+wandb:      train/loss/confidence █▆▃▂▁
+wandb:            train/loss/last █▂▁▂▂
+wandb:         train/loss/nll_neg ▂▄█▁▆
+wandb:         train/loss/nll_pos █▃▁▄▂
+wandb:   train/loss/num_matchable ▇█▆▅▁
+wandb: train/loss/num_unmatchable ▁▂▄▃█
+wandb:        train/loss/row_norm █▄▁▇▃
+wandb:           train/loss/total █▂▁▂▁
+wandb:                        +13 ...
+wandb: 
+wandb: Run summary:
+wandb:                train/epoch 0
+wandb:  train/loss/assignment_nll 6.42826
+wandb:      train/loss/confidence 0.10964
+wandb:            train/loss/last 6.42826
+wandb:         train/loss/nll_neg 1.30761
+wandb:         train/loss/nll_pos 11.5489
+wandb:   train/loss/num_matchable 17.5
+wandb: train/loss/num_unmatchable 493.25
+wandb:        train/loss/row_norm 0.28065
+wandb:           train/loss/total 6.91155
+wandb:                        +13 ...
+wandb: 
+wandb: 🚀 View run mrsi_xfeat_mifnet_gmm_vis at: https://wandb.ai/xikangyue-east-china-normal-university/mifnet/runs/wb67bghd
+wandb: ⭐️ View project at: https://wandb.ai/xikangyue-east-china-normal-university/mifnet
+wandb: Synced 5 W&B file(s), 3 media file(s), 0 artifact file(s) and 0 other file(s)
+wandb: Find logs at: ./outputs/training/mrsi_xfeat_mifnet_gmm_vis/wandb/run-20260710_061729-wb67bghd/logs

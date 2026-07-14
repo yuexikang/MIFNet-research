@@ -1,0 +1,401 @@
+CornerErr_mean(px): 247.8871083129003
+Herr_mean: 210.43373977660488
+Matches_mean: 67.5
+Inliers_mean: 20.978
+RANSACSuccess_mean: 0.939
+ValTestSameSet: 1.0
+num_pairs: 1000.0
+AUC_auc@1: 0.0006240328554062477
+AUC_auc@3: 0.009703161030159843
+AUC_auc@5: 0.030854054728873898
+AUC_auc@7: 0.05815314506976371
+AUC_auc@10: 0.09606901849261136
+AUC_auc@15: 0.15475650490951415
+AUC_auc@20: 0.20277732392525333
+MatchAcc@1px_mean: 0.04455169862252188
+MatchAcc@3px_mean: 0.19627175231657792
+MatchAcc@5px_mean: 0.3541034290236277
+scene/expanded_MRSI_dataset/num_pairs: 600.0
+scene/expanded_MRSI_dataset/CornerErr_mean(px): 296.2466342310176
+scene/expanded_MRSI_dataset/Herr_mean: 228.97433969314082
+scene/expanded_MRSI_dataset/Matches_mean: 52.498333333333335
+scene/expanded_MRSI_dataset/Inliers_mean: 15.336666666666666
+scene/expanded_MRSI_dataset/RANSACSuccess_mean: 0.9116666666666666
+scene/expanded_MRSI_dataset/AUC_auc@1: 0.0009691531654289921
+scene/expanded_MRSI_dataset/AUC_auc@3: 0.004029789397594044
+scene/expanded_MRSI_dataset/AUC_auc@5: 0.012737599244262246
+scene/expanded_MRSI_dataset/AUC_auc@7: 0.023121644537955514
+scene/expanded_MRSI_dataset/AUC_auc@10: 0.03901368849561416
+scene/expanded_MRSI_dataset/AUC_auc@15: 0.07082583309852138
+scene/expanded_MRSI_dataset/AUC_auc@20: 0.10266852376220326
+scene/expanded_MRSI_dataset/MatchAcc@1px_mean: 0.03925696525026172
+scene/expanded_MRSI_dataset/MatchAcc@3px_mean: 0.15937953210334727
+scene/expanded_MRSI_dataset/MatchAcc@5px_mean: 0.2931202388213427
+scene/proposed_test_dataset/num_pairs: 400.0
+scene/proposed_test_dataset/CornerErr_mean(px): 180.40583107511924
+scene/proposed_test_dataset/Herr_mean: 184.56203530123457
+scene/proposed_test_dataset/Matches_mean: 90.0025
+scene/proposed_test_dataset/Inliers_mean: 29.44
+scene/proposed_test_dataset/RANSACSuccess_mean: 0.98
+scene/proposed_test_dataset/AUC_auc@1: 0.001341105327161095
+scene/proposed_test_dataset/AUC_auc@3: 0.018730724016527436
+scene/proposed_test_dataset/AUC_auc@5: 0.05737796179477669
+scene/proposed_test_dataset/AUC_auc@7: 0.10828364852450326
+scene/proposed_test_dataset/AUC_auc@10: 0.17691515303137403
+scene/proposed_test_dataset/AUC_auc@15: 0.27314119906935974
+scene/proposed_test_dataset/AUC_auc@20: 0.34372806052799626
+scene/proposed_test_dataset/MatchAcc@1px_mean: 0.05249379868091213
+scene/proposed_test_dataset/MatchAcc@3px_mean: 0.25161008263642404
+scene/proposed_test_dataset/MatchAcc@5px_mean: 0.4455782143270551
+pair_type/optical_optical/num_pairs: 100.0
+pair_type/optical_optical/CornerErr_mean(px): 351.70292313100464
+pair_type/optical_optical/Herr_mean: 225.37228197677823
+pair_type/optical_optical/Matches_mean: 76.15
+pair_type/optical_optical/Inliers_mean: 22.47
+pair_type/optical_optical/RANSACSuccess_mean: 1.0
+pair_type/optical_optical/AUC_auc@1: 0.005301267814896587
+pair_type/optical_optical/AUC_auc@3: 0.02059293397379223
+pair_type/optical_optical/AUC_auc@5: 0.04599546324245107
+pair_type/optical_optical/AUC_auc@7: 0.06984468423909677
+pair_type/optical_optical/AUC_auc@10: 0.0964696050055184
+pair_type/optical_optical/AUC_auc@15: 0.14489351484632682
+pair_type/optical_optical/AUC_auc@20: 0.20064927155693754
+pair_type/optical_optical/MatchAcc@1px_mean: 0.08300237192412237
+pair_type/optical_optical/MatchAcc@3px_mean: 0.2331374238610521
+pair_type/optical_optical/MatchAcc@5px_mean: 0.37956743254715314
+pair_type/multimodal/num_pairs: 900.0
+pair_type/multimodal/CornerErr_mean(px): 235.513352077131
+pair_type/multimodal/Herr_mean: 208.65322223188815
+pair_type/multimodal/Matches_mean: 66.53888888888889
+pair_type/multimodal/Inliers_mean: 20.81222222222222
+pair_type/multimodal/RANSACSuccess_mean: 0.9322222222222222
+pair_type/multimodal/AUC_auc@1: 0.0006265950992218703
+pair_type/multimodal/AUC_auc@3: 0.008905247913222343
+pair_type/multimodal/AUC_auc@5: 0.029630609637567105
+pair_type/multimodal/AUC_auc@7: 0.057342385411152906
+pair_type/multimodal/AUC_auc@10: 0.09658971658078344
+pair_type/multimodal/AUC_auc@15: 0.1565241111507122
+pair_type/multimodal/AUC_auc@20: 0.20360857309081185
+pair_type/multimodal/MatchAcc@1px_mean: 0.040279401589010715
+pair_type/multimodal/MatchAcc@3px_mean: 0.19217556658941415
+pair_type/multimodal/MatchAcc@5px_mean: 0.3512740952987915
+modality_pair/optical-optical/num_pairs: 100.0
+modality_pair/optical-optical/CornerErr_mean(px): 351.70292313100464
+modality_pair/optical-optical/Herr_mean: 225.37228197677823
+modality_pair/optical-optical/Matches_mean: 76.15
+modality_pair/optical-optical/Inliers_mean: 22.47
+modality_pair/optical-optical/RANSACSuccess_mean: 1.0
+modality_pair/optical-optical/AUC_auc@1: 0.005301267814896587
+modality_pair/optical-optical/AUC_auc@3: 0.02059293397379223
+modality_pair/optical-optical/AUC_auc@5: 0.04599546324245107
+modality_pair/optical-optical/AUC_auc@7: 0.06984468423909677
+modality_pair/optical-optical/AUC_auc@10: 0.0964696050055184
+modality_pair/optical-optical/AUC_auc@15: 0.14489351484632682
+modality_pair/optical-optical/AUC_auc@20: 0.20064927155693754
+modality_pair/optical-optical/MatchAcc@1px_mean: 0.08300237192412237
+modality_pair/optical-optical/MatchAcc@3px_mean: 0.2331374238610521
+modality_pair/optical-optical/MatchAcc@5px_mean: 0.37956743254715314
+modality_pair/optical-infrared/num_pairs: 100.0
+modality_pair/optical-infrared/CornerErr_mean(px): 331.8961678483775
+modality_pair/optical-infrared/Herr_mean: 224.350138524515
+modality_pair/optical-infrared/Matches_mean: 52.91
+modality_pair/optical-infrared/Inliers_mean: 18.38
+modality_pair/optical-infrared/RANSACSuccess_mean: 0.98
+modality_pair/optical-infrared/AUC_auc@1: 0.0
+modality_pair/optical-infrared/AUC_auc@3: 0.0
+modality_pair/optical-infrared/AUC_auc@5: 0.009668991164370741
+modality_pair/optical-infrared/AUC_auc@7: 0.020444114058710067
+modality_pair/optical-infrared/AUC_auc@10: 0.04011607719338136
+modality_pair/optical-infrared/AUC_auc@15: 0.07389130419908498
+modality_pair/optical-infrared/AUC_auc@20: 0.10164528968735098
+modality_pair/optical-infrared/MatchAcc@1px_mean: 0.03812990058906931
+modality_pair/optical-infrared/MatchAcc@3px_mean: 0.17361003710307363
+modality_pair/optical-infrared/MatchAcc@5px_mean: 0.326538677901179
+modality_pair/optical-sar/num_pairs: 170.0
+modality_pair/optical-sar/CornerErr_mean(px): 129.9908090852755
+modality_pair/optical-sar/Herr_mean: 104.42759870668645
+modality_pair/optical-sar/Matches_mean: 85.62941176470588
+modality_pair/optical-sar/Inliers_mean: 24.66470588235294
+modality_pair/optical-sar/RANSACSuccess_mean: 1.0
+modality_pair/optical-sar/AUC_auc@1: 0.0
+modality_pair/optical-sar/AUC_auc@3: 0.0073665100766499075
+modality_pair/optical-sar/AUC_auc@5: 0.030565758455035664
+modality_pair/optical-sar/AUC_auc@7: 0.06184191090981458
+modality_pair/optical-sar/AUC_auc@10: 0.10718118831677059
+modality_pair/optical-sar/AUC_auc@15: 0.18429040960190532
+modality_pair/optical-sar/AUC_auc@20: 0.24350225610219037
+modality_pair/optical-sar/MatchAcc@1px_mean: 0.040923127366910436
+modality_pair/optical-sar/MatchAcc@3px_mean: 0.20964108921950786
+modality_pair/optical-sar/MatchAcc@5px_mean: 0.3938903694865233
+modality_pair/optical-depth/num_pairs: 100.0
+modality_pair/optical-depth/CornerErr_mean(px): 158.30816392103105
+modality_pair/optical-depth/Herr_mean: 113.83123891882164
+modality_pair/optical-depth/Matches_mean: 73.34
+modality_pair/optical-depth/Inliers_mean: 20.34
+modality_pair/optical-depth/RANSACSuccess_mean: 1.0
+modality_pair/optical-depth/AUC_auc@1: 0.0
+modality_pair/optical-depth/AUC_auc@3: 0.0
+modality_pair/optical-depth/AUC_auc@5: 0.00799928272123234
+modality_pair/optical-depth/AUC_auc@7: 0.017084230862300227
+modality_pair/optical-depth/AUC_auc@10: 0.0351480643606744
+modality_pair/optical-depth/AUC_auc@15: 0.07470061818047348
+modality_pair/optical-depth/AUC_auc@20: 0.11932195898284326
+modality_pair/optical-depth/MatchAcc@1px_mean: 0.046439839136712055
+modality_pair/optical-depth/MatchAcc@3px_mean: 0.2088104291336422
+modality_pair/optical-depth/MatchAcc@5px_mean: 0.39628302872308785
+modality_pair/optical-map/num_pairs: 200.0
+modality_pair/optical-map/CornerErr_mean(px): 577.0759389582577
+modality_pair/optical-map/Herr_mean: 561.3859891039059
+modality_pair/optical-map/Matches_mean: 19.6
+modality_pair/optical-map/Inliers_mean: 5.73
+modality_pair/optical-map/RANSACSuccess_mean: 0.72
+modality_pair/optical-map/AUC_auc@1: 0.0
+modality_pair/optical-map/AUC_auc@3: 0.0
+modality_pair/optical-map/AUC_auc@5: 0.0
+modality_pair/optical-map/AUC_auc@7: 0.003867232581425021
+modality_pair/optical-map/AUC_auc@10: 0.010583347515346972
+modality_pair/optical-map/AUC_auc@15: 0.020110898368248933
+modality_pair/optical-map/AUC_auc@20: 0.028174026258663488
+modality_pair/optical-map/MatchAcc@1px_mean: 0.012874303130436087
+modality_pair/optical-map/MatchAcc@3px_mean: 0.06677860561405982
+modality_pair/optical-map/MatchAcc@5px_mean: 0.1514387267386513
+modality_pair/optical_day-optical_night/num_pairs: 100.0
+modality_pair/optical_day-optical_night/CornerErr_mean(px): 365.71545885297985
+modality_pair/optical_day-optical_night/Herr_mean: 373.4005108001984
+modality_pair/optical_day-optical_night/Matches_mean: 36.71
+modality_pair/optical_day-optical_night/Inliers_mean: 11.78
+modality_pair/optical_day-optical_night/RANSACSuccess_mean: 0.98
+modality_pair/optical_day-optical_night/AUC_auc@1: 0.0
+modality_pair/optical_day-optical_night/AUC_auc@3: 0.005760506044463219
+modality_pair/optical_day-optical_night/AUC_auc@5: 0.01950753712185397
+modality_pair/optical_day-optical_night/AUC_auc@7: 0.03142666645730094
+modality_pair/optical_day-optical_night/AUC_auc@10: 0.05249079897450766
+modality_pair/optical_day-optical_night/AUC_auc@15: 0.08200596067880617
+modality_pair/optical_day-optical_night/AUC_auc@20: 0.10103530873365825
+modality_pair/optical_day-optical_night/MatchAcc@1px_mean: 0.0348511150341114
+modality_pair/optical_day-optical_night/MatchAcc@3px_mean: 0.15230279559411702
+modality_pair/optical_day-optical_night/MatchAcc@5px_mean: 0.26042266607254644
+modality_pair/sar-lidar/num_pairs: 180.0
+modality_pair/sar-lidar/CornerErr_mean(px): 23.029897262116478
+modality_pair/sar-lidar/Herr_mean: 16.39957030805604
+modality_pair/sar-lidar/Matches_mean: 116.50555555555556
+modality_pair/sar-lidar/Inliers_mean: 39.93888888888889
+modality_pair/sar-lidar/RANSACSuccess_mean: 1.0
+modality_pair/sar-lidar/AUC_auc@1: 0.0029206293791508293
+modality_pair/sar-lidar/AUC_auc@3: 0.0346994272196982
+modality_pair/sar-lidar/AUC_auc@5: 0.09343836666887757
+modality_pair/sar-lidar/AUC_auc@7: 0.16667372060865152
+modality_pair/sar-lidar/AUC_auc@10: 0.2572585684798038
+modality_pair/sar-lidar/AUC_auc@15: 0.3784463443529749
+modality_pair/sar-lidar/AUC_auc@20: 0.4685127432011065
+modality_pair/sar-lidar/MatchAcc@1px_mean: 0.06973625212463272
+modality_pair/sar-lidar/MatchAcc@3px_mean: 0.32886077439382205
+modality_pair/sar-lidar/MatchAcc@5px_mean: 0.5532841754071004
+modality_pair/optical-lidar/num_pairs: 50.0
+modality_pair/optical-lidar/CornerErr_mean(px): 82.77943514713996
+modality_pair/optical-lidar/Herr_mean: 72.513654291854
+modality_pair/optical-lidar/Matches_mean: 82.82
+modality_pair/optical-lidar/Inliers_mean: 23.06
+modality_pair/optical-lidar/RANSACSuccess_mean: 0.98
+modality_pair/optical-lidar/AUC_auc@1: 0.0
+modality_pair/optical-lidar/AUC_auc@3: 0.013346605479270768
+modality_pair/optical-lidar/AUC_auc@5: 0.029014694276646665
+modality_pair/optical-lidar/AUC_auc@7: 0.057848601510317975
+modality_pair/optical-lidar/AUC_auc@10: 0.10508726222790798
+modality_pair/optical-lidar/AUC_auc@15: 0.18339772359905734
+modality_pair/optical-lidar/AUC_auc@20: 0.24639834966324173
+modality_pair/optical-lidar/MatchAcc@1px_mean: 0.044501165864489794
+modality_pair/optical-lidar/MatchAcc@3px_mean: 0.2259207613274636
+modality_pair/optical-lidar/MatchAcc@5px_mean: 0.41963977531027447
+subset/1 optical-optical/num_pairs: 100.0
+subset/1 optical-optical/CornerErr_mean(px): 351.70292313100464
+subset/1 optical-optical/Herr_mean: 225.37228197677823
+subset/1 optical-optical/Matches_mean: 76.15
+subset/1 optical-optical/Inliers_mean: 22.47
+subset/1 optical-optical/RANSACSuccess_mean: 1.0
+subset/1 optical-optical/AUC_auc@1: 0.005301267814896587
+subset/1 optical-optical/AUC_auc@3: 0.02059293397379223
+subset/1 optical-optical/AUC_auc@5: 0.04599546324245107
+subset/1 optical-optical/AUC_auc@7: 0.06984468423909677
+subset/1 optical-optical/AUC_auc@10: 0.0964696050055184
+subset/1 optical-optical/AUC_auc@15: 0.14489351484632682
+subset/1 optical-optical/AUC_auc@20: 0.20064927155693754
+subset/1 optical-optical/MatchAcc@1px_mean: 0.08300237192412237
+subset/1 optical-optical/MatchAcc@3px_mean: 0.2331374238610521
+subset/1 optical-optical/MatchAcc@5px_mean: 0.37956743254715314
+subset/2 optical-infrared/num_pairs: 100.0
+subset/2 optical-infrared/CornerErr_mean(px): 331.8961678483775
+subset/2 optical-infrared/Herr_mean: 224.350138524515
+subset/2 optical-infrared/Matches_mean: 52.91
+subset/2 optical-infrared/Inliers_mean: 18.38
+subset/2 optical-infrared/RANSACSuccess_mean: 0.98
+subset/2 optical-infrared/AUC_auc@1: 0.0
+subset/2 optical-infrared/AUC_auc@3: 0.0
+subset/2 optical-infrared/AUC_auc@5: 0.009668991164370741
+subset/2 optical-infrared/AUC_auc@7: 0.020444114058710067
+subset/2 optical-infrared/AUC_auc@10: 0.04011607719338136
+subset/2 optical-infrared/AUC_auc@15: 0.07389130419908498
+subset/2 optical-infrared/AUC_auc@20: 0.10164528968735098
+subset/2 optical-infrared/MatchAcc@1px_mean: 0.03812990058906931
+subset/2 optical-infrared/MatchAcc@3px_mean: 0.17361003710307363
+subset/2 optical-infrared/MatchAcc@5px_mean: 0.326538677901179
+subset/3 optical-sar/num_pairs: 100.0
+subset/3 optical-sar/CornerErr_mean(px): 212.85175799236927
+subset/3 optical-sar/Herr_mean: 170.58180144754732
+subset/3 optical-sar/Matches_mean: 65.23
+subset/3 optical-sar/Inliers_mean: 15.07
+subset/3 optical-sar/RANSACSuccess_mean: 1.0
+subset/3 optical-sar/AUC_auc@1: 0.0
+subset/3 optical-sar/AUC_auc@3: 0.0
+subset/3 optical-sar/AUC_auc@5: 0.0
+subset/3 optical-sar/AUC_auc@7: 0.005426787350321033
+subset/3 optical-sar/AUC_auc@10: 0.009144606020189123
+subset/3 optical-sar/AUC_auc@15: 0.03283629159093344
+subset/3 optical-sar/AUC_auc@20: 0.058860706942860816
+subset/3 optical-sar/MatchAcc@1px_mean: 0.022240741025061763
+subset/3 optical-sar/MatchAcc@3px_mean: 0.13141730291354525
+subset/3 optical-sar/MatchAcc@5px_mean: 0.27013897337857207
+subset/4 optical-depth/num_pairs: 100.0
+subset/4 optical-depth/CornerErr_mean(px): 158.30816392103105
+subset/4 optical-depth/Herr_mean: 113.83123891882164
+subset/4 optical-depth/Matches_mean: 73.34
+subset/4 optical-depth/Inliers_mean: 20.34
+subset/4 optical-depth/RANSACSuccess_mean: 1.0
+subset/4 optical-depth/AUC_auc@1: 0.0
+subset/4 optical-depth/AUC_auc@3: 0.0
+subset/4 optical-depth/AUC_auc@5: 0.00799928272123234
+subset/4 optical-depth/AUC_auc@7: 0.017084230862300227
+subset/4 optical-depth/AUC_auc@10: 0.0351480643606744
+subset/4 optical-depth/AUC_auc@15: 0.07470061818047348
+subset/4 optical-depth/AUC_auc@20: 0.11932195898284326
+subset/4 optical-depth/MatchAcc@1px_mean: 0.046439839136712055
+subset/4 optical-depth/MatchAcc@3px_mean: 0.2088104291336422
+subset/4 optical-depth/MatchAcc@5px_mean: 0.39628302872308785
+subset/5 optical-map/num_pairs: 100.0
+subset/5 optical-map/CornerErr_mean(px): 419.50362751358966
+subset/5 optical-map/Herr_mean: 307.6640773335567
+subset/5 optical-map/Matches_mean: 10.65
+subset/5 optical-map/Inliers_mean: 3.98
+subset/5 optical-map/RANSACSuccess_mean: 0.51
+subset/5 optical-map/AUC_auc@1: 0.0
+subset/5 optical-map/AUC_auc@3: 0.0
+subset/5 optical-map/AUC_auc@5: 0.0
+subset/5 optical-map/AUC_auc@7: 0.0
+subset/5 optical-map/AUC_auc@10: 0.0
+subset/5 optical-map/AUC_auc@15: 0.0
+subset/5 optical-map/AUC_auc@20: 0.014700591315928935
+subset/5 optical-map/MatchAcc@1px_mean: 0.010877823792493439
+subset/5 optical-map/MatchAcc@3px_mean: 0.05699920401465319
+subset/5 optical-map/MatchAcc@5px_mean: 0.12577065430551748
+subset/6 day-night/num_pairs: 100.0
+subset/6 day-night/CornerErr_mean(px): 365.71545885297985
+subset/6 day-night/Herr_mean: 373.4005108001984
+subset/6 day-night/Matches_mean: 36.71
+subset/6 day-night/Inliers_mean: 11.78
+subset/6 day-night/RANSACSuccess_mean: 0.98
+subset/6 day-night/AUC_auc@1: 0.0
+subset/6 day-night/AUC_auc@3: 0.005760506044463219
+subset/6 day-night/AUC_auc@5: 0.01950753712185397
+subset/6 day-night/AUC_auc@7: 0.03142666645730094
+subset/6 day-night/AUC_auc@10: 0.05249079897450766
+subset/6 day-night/AUC_auc@15: 0.08200596067880617
+subset/6 day-night/AUC_auc@20: 0.10103530873365825
+subset/6 day-night/MatchAcc@1px_mean: 0.0348511150341114
+subset/6 day-night/MatchAcc@3px_mean: 0.15230279559411702
+subset/6 day-night/MatchAcc@5px_mean: 0.26042266607254644
+subset/scene1_SAR-LiDAR/num_pairs: 90.0
+subset/scene1_SAR-LiDAR/CornerErr_mean(px): 19.06820377960026
+subset/scene1_SAR-LiDAR/Herr_mean: 12.630006037994013
+subset/scene1_SAR-LiDAR/Matches_mean: 127.18888888888888
+subset/scene1_SAR-LiDAR/Inliers_mean: 52.144444444444446
+subset/scene1_SAR-LiDAR/RANSACSuccess_mean: 1.0
+subset/scene1_SAR-LiDAR/AUC_auc@1: 0.005841258758301659
+subset/scene1_SAR-LiDAR/AUC_auc@3: 0.06305578666592108
+subset/scene1_SAR-LiDAR/AUC_auc@5: 0.15698294644954014
+subset/scene1_SAR-LiDAR/AUC_auc@7: 0.2562042642976957
+subset/scene1_SAR-LiDAR/AUC_auc@10: 0.35764765868711884
+subset/scene1_SAR-LiDAR/AUC_auc@15: 0.47478104184763714
+subset/scene1_SAR-LiDAR/AUC_auc@20: 0.5586088259595183
+subset/scene1_SAR-LiDAR/MatchAcc@1px_mean: 0.09599676778027286
+subset/scene1_SAR-LiDAR/MatchAcc@3px_mean: 0.41912202045185765
+subset/scene1_SAR-LiDAR/MatchAcc@5px_mean: 0.6691372709705401
+subset/scene2_SAR-LiDAR/num_pairs: 90.0
+subset/scene2_SAR-LiDAR/CornerErr_mean(px): 26.991590744632692
+subset/scene2_SAR-LiDAR/Herr_mean: 20.169134578118065
+subset/scene2_SAR-LiDAR/Matches_mean: 105.82222222222222
+subset/scene2_SAR-LiDAR/Inliers_mean: 27.733333333333334
+subset/scene2_SAR-LiDAR/RANSACSuccess_mean: 1.0
+subset/scene2_SAR-LiDAR/AUC_auc@1: 0.0
+subset/scene2_SAR-LiDAR/AUC_auc@3: 0.011357960527176037
+subset/scene2_SAR-LiDAR/AUC_auc@5: 0.03537036469483737
+subset/scene2_SAR-LiDAR/AUC_auc@7: 0.08246819088132014
+subset/scene2_SAR-LiDAR/AUC_auc@10: 0.16195635042110468
+subset/scene2_SAR-LiDAR/AUC_auc@15: 0.2872866404569752
+subset/scene2_SAR-LiDAR/AUC_auc@20: 0.3838011581354087
+subset/scene2_SAR-LiDAR/MatchAcc@1px_mean: 0.04347573646899258
+subset/scene2_SAR-LiDAR/MatchAcc@3px_mean: 0.23859952833578646
+subset/scene2_SAR-LiDAR/MatchAcc@5px_mean: 0.4374310798436608
+subset/scene3_Optical-LiDAR/num_pairs: 50.0
+subset/scene3_Optical-LiDAR/CornerErr_mean(px): 82.77943514713996
+subset/scene3_Optical-LiDAR/Herr_mean: 72.513654291854
+subset/scene3_Optical-LiDAR/Matches_mean: 82.82
+subset/scene3_Optical-LiDAR/Inliers_mean: 23.06
+subset/scene3_Optical-LiDAR/RANSACSuccess_mean: 0.98
+subset/scene3_Optical-LiDAR/AUC_auc@1: 0.0
+subset/scene3_Optical-LiDAR/AUC_auc@3: 0.013346605479270768
+subset/scene3_Optical-LiDAR/AUC_auc@5: 0.029014694276646665
+subset/scene3_Optical-LiDAR/AUC_auc@7: 0.057848601510317975
+subset/scene3_Optical-LiDAR/AUC_auc@10: 0.10508726222790798
+subset/scene3_Optical-LiDAR/AUC_auc@15: 0.18339772359905734
+subset/scene3_Optical-LiDAR/AUC_auc@20: 0.24639834966324173
+subset/scene3_Optical-LiDAR/MatchAcc@1px_mean: 0.044501165864489794
+subset/scene3_Optical-LiDAR/MatchAcc@3px_mean: 0.2259207613274636
+subset/scene3_Optical-LiDAR/MatchAcc@5px_mean: 0.41963977531027447
+subset/scene3_Optical-SAR/num_pairs: 70.0
+subset/scene3_Optical-SAR/CornerErr_mean(px): 11.618024932284328
+subset/scene3_Optical-SAR/Herr_mean: 9.92159479117089
+subset/scene3_Optical-SAR/Matches_mean: 114.77142857142857
+subset/scene3_Optical-SAR/Inliers_mean: 38.371428571428574
+subset/scene3_Optical-SAR/RANSACSuccess_mean: 1.0
+subset/scene3_Optical-SAR/AUC_auc@1: 0.0
+subset/scene3_Optical-SAR/AUC_auc@3: 0.017890095900435485
+subset/scene3_Optical-SAR/AUC_auc@5: 0.07423112767651517
+subset/scene3_Optical-SAR/AUC_auc@7: 0.14896810549434675
+subset/scene3_Optical-SAR/AUC_auc@10: 0.2535947291265446
+subset/scene3_Optical-SAR/AUC_auc@15: 0.40732166372993167
+subset/scene3_Optical-SAR/AUC_auc@20: 0.5135941544277014
+subset/scene3_Optical-SAR/MatchAcc@1px_mean: 0.06761225071240853
+subset/scene3_Optical-SAR/MatchAcc@3px_mean: 0.3213893553708831
+subset/scene3_Optical-SAR/MatchAcc@5px_mean: 0.5706780782121679
+subset/scene4_Optical-Map/num_pairs: 100.0
+subset/scene4_Optical-Map/CornerErr_mean(px): 663.4865613633982
+subset/scene4_Optical-Map/Herr_mean: 700.5238116876458
+subset/scene4_Optical-Map/Matches_mean: 28.55
+subset/scene4_Optical-Map/Inliers_mean: 7.48
+subset/scene4_Optical-Map/RANSACSuccess_mean: 0.93
+subset/scene4_Optical-Map/AUC_auc@1: 0.0
+subset/scene4_Optical-Map/AUC_auc@3: 0.0
+subset/scene4_Optical-Map/AUC_auc@5: 0.0
+subset/scene4_Optical-Map/AUC_auc@7: 0.00598797302930326
+subset/scene4_Optical-Map/AUC_auc@10: 0.016387118733440474
+subset/scene4_Optical-Map/AUC_auc@15: 0.031139455537933833
+subset/scene4_Optical-Map/AUC_auc@20: 0.03948362391151489
+subset/scene4_Optical-Map/MatchAcc@1px_mean: 0.01487078246837873
+subset/scene4_Optical-Map/MatchAcc@3px_mean: 0.07655800721346645
+subset/scene4_Optical-Map/MatchAcc@5px_mean: 0.17710679917178507
+variant/paper_test/num_pairs: 1000.0
+variant/paper_test/CornerErr_mean(px): 247.8871083129003
+variant/paper_test/Herr_mean: 210.43373977660488
+variant/paper_test/Matches_mean: 67.5
+variant/paper_test/Inliers_mean: 20.978
+variant/paper_test/RANSACSuccess_mean: 0.939
+variant/paper_test/AUC_auc@1: 0.0006240328554062477
+variant/paper_test/AUC_auc@3: 0.009703161030159843
+variant/paper_test/AUC_auc@5: 0.030854054728873898
+variant/paper_test/AUC_auc@7: 0.05815314506976371
+variant/paper_test/AUC_auc@10: 0.09606901849261136
+variant/paper_test/AUC_auc@15: 0.15475650490951415
+variant/paper_test/AUC_auc@20: 0.20277732392525333
+variant/paper_test/MatchAcc@1px_mean: 0.04455169862252188
+variant/paper_test/MatchAcc@3px_mean: 0.19627175231657792
+variant/paper_test/MatchAcc@5px_mean: 0.3541034290236277

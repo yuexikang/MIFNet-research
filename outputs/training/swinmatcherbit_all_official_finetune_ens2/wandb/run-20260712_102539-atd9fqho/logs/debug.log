@@ -1,0 +1,686 @@
+2026-07-12 10:25:39,228 INFO    MainThread:3217548 [wandb_setup.py:_flush():81] Current SDK version is 0.28.0
+2026-07-12 10:25:39,228 INFO    MainThread:3217548 [wandb_setup.py:_flush():81] Configure stats pid to 3217548
+2026-07-12 10:25:39,228 INFO    MainThread:3217548 [wandb_setup.py:_flush():81] Loading settings from environment variables
+2026-07-12 10:25:39,228 INFO    MainThread:3217548 [wandb_init.py:setup_run_log_directory():725] Logging user logs to /home/disk1/MIFNet/outputs/training/swinmatcherbit_all_official_finetune_ens2/wandb/run-20260712_102539-atd9fqho/logs/debug.log
+2026-07-12 10:25:39,228 INFO    MainThread:3217548 [wandb_init.py:setup_run_log_directory():726] Logging internal logs to /home/disk1/MIFNet/outputs/training/swinmatcherbit_all_official_finetune_ens2/wandb/run-20260712_102539-atd9fqho/logs/debug-internal.log
+2026-07-12 10:25:39,228 INFO    MainThread:3217548 [wandb_init.py:init():768] calling init triggers
+2026-07-12 10:25:39,228 INFO    MainThread:3217548 [wandb_init.py:init():773] wandb.init called with sweep_config: {}
+config: {'data': {'name': 'manifest_homography', 'train_manifest': '/home/disk1/SwinMatcher/manifests/train_SwinMatcherBIT_gt.jsonl', 'batch_size': 4, 'num_workers': 4, 'shuffle_training': True, 'preprocessing': {'resize': 768, 'side': 'long'}}, 'data_val': {'name': 'manifest_homography', 'val_manifest': '/home/disk1/SwinMatcher/manifests/test_SwinMatcherBIT_gt.jsonl', 'filter_split': False, 'batch_size': 1, 'num_workers': 0, 'shuffle_training': False, 'preprocessing': {'resize': 768, 'side': 'long'}}, 'model': {'name': 'two_view_pipeline', 'extractor': {'name': 'extractors.xfeat', 'max_num_keypoints': 512, 'force_num_keypoints': True, 'detection_threshold': 0.01, 'nms_radius': 5, 'trainable': False}, 'ground_truth': {'name': 'matchers.homography_matcher', 'th_positive': 3, 'th_negative': 3}, 'matcher': {'name': 'matchers.mifnet', 'filter_threshold': 0.1, 'flash': False, 'checkpointed': True, 'input_dim': 64, 'covariance_type': 'diag', 'reg_covar': 0.0001, 'gmm_dtype': 'float64', 'gmm_random_state': 42}, 'sd_feature': {'img_size': 768, 't': 0, 'up_ft_index': 1, 'ensemble_size': 2}}, 'train': {'seed': 0, 'epochs': 8, 'optimizer': 'adam', 'opt_regexp': None, 'optimizer_options': {}, 'lr': 2e-05, 'lr_schedule': {'type': 'exp', 'start': 3, 'exp_div_10': 10, 'on_epoch': True, 'factor': 1.0, 'options': {}}, 'lr_scaling': [[100, ['dampingnet.const']]], 'eval_every_iter': 200, 'save_every_iter': 200, 'log_every_iter': 20, 'log_grad_every_iter': None, 'test_every_epoch': 1, 'keep_last_checkpoints': 10, 'load_experiment': None, 'init_weights': '/home/disk1/MIFNet/checkpoints/mifnet_remote_xfeat.tar', 'median_metrics': [], 'recall_metrics': {}, 'pr_metrics': {}, 'best_key': 'loss/total', 'dataset_callback_fn': None, 'dataset_callback_on_val': False, 'clip_grad': None, 'pr_curves': {}, 'plot': None, 'progress_bar': True, 'visualization': {'enabled': True, 'max_matches': 200}, 'submodules': []}, 'benchmarks': {'minima_homo': {'data': {'name': 'manifest_homography', 'test_manifest': '/home/disk1/SwinMatcher/manifests/test_SwinMatcherBIT_gt.jsonl', 'batch_size': 1, 'num_workers': 0, 'shuffle_training': False, 'preprocessing': {'resize': 768, 'side': 'long'}}, 'eval': {'coord': 'original', 'ransac_th': 3.0, 'ransac_conf': 0.999, 'max_iters': 10000, 'min_matches': 4, 'val_test_same_set': True, 'auc_thresholds': [1, 3, 5, 7, 10, 15, 20], 'match_acc_thresholds': [1, 3, 5]}}}, '_wandb': {}}
+2026-07-12 10:25:39,229 INFO    MainThread:3217548 [wandb_init.py:init():816] starting backend
+2026-07-12 10:25:39,229 INFO    MainThread:3217548 [wandb_init.py:init():831] sending inform_init request
+2026-07-12 10:25:45,023 INFO    MainThread:3217548 [wandb_init.py:init():836] backend started and connected
+2026-07-12 10:25:45,028 INFO    MainThread:3217548 [wandb_init.py:init():906] updated telemetry
+2026-07-12 10:25:45,035 INFO    MainThread:3217548 [wandb_init.py:init():929] communicating run to backend with 90.0 second timeout
+2026-07-12 10:25:45,479 INFO    MainThread:3217548 [wandb_init.py:init():974] starting run threads in backend
+2026-07-12 10:25:45,542 INFO    MainThread:3217548 [wandb_run.py:_console_start():2523] atexit reg
+2026-07-12 10:25:45,542 INFO    MainThread:3217548 [wandb_run.py:_redirect():2373] redirect: wrap_raw
+2026-07-12 10:25:45,543 INFO    MainThread:3217548 [wandb_run.py:_redirect():2442] Wrapping output streams.
+2026-07-12 10:25:45,543 INFO    MainThread:3217548 [wandb_run.py:_redirect():2465] Redirects installed.
+2026-07-12 10:25:45,545 INFO    MainThread:3217548 [wandb_init.py:init():1012] run started, returning control to user process
+2026-07-12 10:35:41,997 INFO    wandb-AsyncioManager-main:3217548 [service_client.py:_forward_responses():122] [no run ID] Reached EOF.
+2026-07-12 10:35:41,998 INFO    wandb-AsyncioManager-main:3217548 [mailbox.py:close():154] [no run ID] Closing mailbox, abandoning 2 handles.
+2026-07-12 10:35:41,998 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/run_messages.py", line 90, in loop
+    await asyncio_compat.race(
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_compat.py", line 278, in race
+    async with open_task_group(race=True) as tg:
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/contextlib.py", line 206, in __aexit__
+    await anext(self.gen)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_compat.py", line 240, in open_task_group
+    await task_group._wait_all(race=race, timeout=exit_timeout)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_compat.py", line 180, in _wait_all
+    raise exc
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/run_messages.py", line 113, in _print_all
+    result = await handle.wait_async(timeout=None)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/mailbox/mailbox_handle.py", line 127, in wait_async
+    response = await self._handle.wait_async(timeout=timeout)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/mailbox/response_handle.py", line 123, in wait_async
+    raise HandleAbandonedError()
+wandb.sdk.mailbox.mailbox_handle.HandleAbandonedError
+2026-07-12 10:35:44,319 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,570 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,571 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,571 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,572 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,572 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,573 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,574 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,574 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,575 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,575 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,575 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,575 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,575 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,575 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,575 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,575 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,576 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,576 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,576 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,576 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,576 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,576 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,576 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,577 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,578 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,578 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,578 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost
+2026-07-12 10:35:44,578 ERROR   wandb-AsyncioManager-main:3217548 [asyncio_manager.py:fn_wrap_exceptions():184] Uncaught exception in run_soon callback.
+Traceback (most recent call last):
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/asyncio_manager.py", line 182, in fn_wrap_exceptions
+    await fn()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 42, in publish
+    await self._send_server_request(request)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 75, in _send_server_request
+    raise self._broken_exc.with_traceback(self._broken_tb)
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 84, in _send_server_request
+    await self._drain_writer()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/site-packages/wandb/sdk/lib/service/service_client.py", line 92, in _drain_writer
+    await self._writer.drain()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 371, in drain
+    await self._protocol._drain_helper()
+  File "/root/miniconda3/envs/mifnet/lib/python3.10/asyncio/streams.py", line 167, in _drain_helper
+    raise ConnectionResetError('Connection lost')
+ConnectionResetError: Connection lost

@@ -1,0 +1,68 @@
+{
+  "os": "Linux-6.8.0-56-generic-x86_64-with-glibc2.35",
+  "python": "CPython 3.10.19",
+  "startedAt": "2026-07-10T09:23:32.335293Z",
+  "args": [
+    "mrsi_xfeat_mifnet",
+    "--restore",
+    "--wandb",
+    "--wandb_project",
+    "mifnet",
+    "--wandb_name",
+    "mrsi_xfeat_mifnet_bs4_resume",
+    "--wandb_mode",
+    "online",
+    "data.batch_size=4",
+    "data_val.batch_size=4",
+    "train.epochs=30"
+  ],
+  "program": "/home/disk1/MIFNet/training/train.py",
+  "codePath": "training/train.py",
+  "codePathLocal": "training/train.py",
+  "git": {
+    "remote": "https://github.com/lyp-deeplearning/MIFNet.git",
+    "commit": "dd3bde3926597a83c9aee28677132b52428f5b97"
+  },
+  "email": "875797066@qq.com",
+  "root": "/home/disk1/MIFNet/outputs/training/mrsi_xfeat_mifnet",
+  "host": "fe06c1bb81af",
+  "executable": "/root/miniconda3/envs/mifnet/bin/python",
+  "cpu_count": 32,
+  "cpu_count_logical": 64,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "gpu_count": 3,
+  "disk": {
+    "/": {
+      "total": "1967317549056",
+      "used": "1962951630848"
+    }
+  },
+  "memory": {
+    "total": "540642717696"
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA GeForce RTX 4090",
+      "memoryTotal": "25757220864",
+      "cudaCores": 16384,
+      "architecture": "Ada",
+      "uuid": "GPU-8f3d532f-d86f-b1a2-2a79-031fd890cd56"
+    },
+    {
+      "name": "NVIDIA GeForce RTX 4090",
+      "memoryTotal": "25757220864",
+      "cudaCores": 16384,
+      "architecture": "Ada",
+      "uuid": "GPU-b719ab8b-1f54-7bc8-f978-464ec52adb04"
+    },
+    {
+      "name": "NVIDIA GeForce RTX 4090",
+      "memoryTotal": "25757220864",
+      "cudaCores": 16384,
+      "architecture": "Ada",
+      "uuid": "GPU-121e8db5-f2b4-d434-58d2-4327883dcb92"
+    }
+  ],
+  "cudaVersion": "12.7",
+  "writerId": "243m4eepnx3w9nizagrkkjlbvw1xpth3"
+}

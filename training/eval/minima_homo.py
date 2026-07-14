@@ -58,6 +58,13 @@ def _match_acc(H_gt, pts0, pts1, thresholds):
     return {int(t): float(np.mean(errs <= float(t))) for t in thresholds}
 
 
+def _get_scalar(data, key, default="unknown"):
+    value = data.get(key, default)
+    if isinstance(value, (list, tuple, np.ndarray)):
+        value = value[0] if len(value) else default
+    return str(value)
+
+
 def _error_auc(errors, thresholds):
     errors = [float(e) for e in errors if np.isfinite(e)]
     if not errors:
@@ -93,6 +100,7 @@ class MinimaHomoPipeline(EvalPipeline):
             "max_iters": 10000,
             "min_matches": 4,
             "pred_file": None,
+            "val_test_same_set": False,
         },
     }
 
@@ -154,19 +162,34 @@ class MinimaHomoPipeline(EvalPipeline):
         conf = self.conf.eval
         auc_thresholds = list(conf.auc_thresholds)
         acc_thresholds = [int(t) for t in conf.match_acc_thresholds]
-        cache_loader = CacheLoader({"path": str(pred_file), "collate": False}).eval()
+        cache_loader = CacheLoader(
+            {"path": str(pred_file), "collate": False, "add_data_path": False}
+        ).eval()
 
         overall = defaultdict(list)
         per_scene = defaultdict(lambda: defaultdict(list))
+        per_group = {
+            "scene": defaultdict(lambda: defaultdict(list)),
+            "pair_type": defaultdict(lambda: defaultdict(list)),
+            "modality_pair": defaultdict(lambda: defaultdict(list)),
+            "subset": defaultdict(lambda: defaultdict(list)),
+            "variant": defaultdict(lambda: defaultdict(list)),
+        }
 
         for data in tqdm(loader, desc="minima_homo"):
             pred = cache_loader(data)
             data = map_tensor(data, lambda x: x[0])
 
-            scene = data.get("scene", "all")
-            if isinstance(scene, (list, tuple, np.ndarray)):
-                scene = scene[0] if len(scene) else "all"
-            scene = str(scene)
+            scene = _get_scalar(data, "scene", "all")
+            modality0 = _get_scalar(data, "modality0", "unknown")
+            modality1 = _get_scalar(data, "modality1", "unknown")
+            groups = {
+                "scene": scene,
+                "pair_type": _get_scalar(data, "pair_type", "unknown"),
+                "modality_pair": f"{modality0}-{modality1}",
+                "subset": _get_scalar(data, "subset", "unknown"),
+                "variant": _get_scalar(data, "variant", "unknown"),
+            }
 
             k0 = _as_np(pred["keypoints0"]).astype(np.float64)
             k1 = _as_np(pred["keypoints1"]).astype(np.float64)
@@ -203,31 +226,67 @@ class MinimaHomoPipeline(EvalPipeline):
             overall["Herr"].append(herr)
             overall["#Matches"].append(int(pts0.shape[0]))
             overall["#Inliers"].append(n_inliers)
+            overall["RANSACSuccess"].append(float(np.isfinite(corner_err)))
             per_scene[scene]["CornerErr(px)"].append(corner_err)
             per_scene[scene]["Herr"].append(herr)
+            per_scene[scene]["#Matches"].append(int(pts0.shape[0]))
+            per_scene[scene]["#Inliers"].append(n_inliers)
+            per_scene[scene]["RANSACSuccess"].append(float(np.isfinite(corner_err)))
+            for group_name, group_value in groups.items():
+                per_group[group_name][group_value]["CornerErr(px)"].append(corner_err)
+                per_group[group_name][group_value]["Herr"].append(herr)
+                per_group[group_name][group_value]["#Matches"].append(int(pts0.shape[0]))
+                per_group[group_name][group_value]["#Inliers"].append(n_inliers)
+                per_group[group_name][group_value]["RANSACSuccess"].append(float(np.isfinite(corner_err)))
             for t in acc_thresholds:
                 overall[f"MatchAcc@{t}px"].append(acc[t])
                 per_scene[scene][f"MatchAcc@{t}px"].append(acc[t])
+                for group_name, group_value in groups.items():
+                    per_group[group_name][group_value][f"MatchAcc@{t}px"].append(acc[t])
 
         def mean_finite(values):
             values = [v for v in values if np.isfinite(v)]
             return float(np.mean(values)) if values else float("nan")
+
+        def add_metric_summary(prefix, metrics):
+            out = {
+                f"{prefix}num_pairs": float(len(metrics["CornerErr(px)"])),
+                f"{prefix}CornerErr_mean(px)": mean_finite(metrics["CornerErr(px)"]),
+                f"{prefix}Herr_mean": mean_finite(metrics["Herr"]),
+                f"{prefix}Matches_mean": float(np.mean(metrics["#Matches"])) if metrics["#Matches"] else float("nan"),
+                f"{prefix}Inliers_mean": float(np.mean(metrics["#Inliers"])) if metrics["#Inliers"] else float("nan"),
+                f"{prefix}RANSACSuccess_mean": float(np.mean(metrics["RANSACSuccess"])) if metrics["RANSACSuccess"] else float("nan"),
+            }
+            out.update(
+                {
+                    f"{prefix}AUC_{k}": v
+                    for k, v in _error_auc(metrics["CornerErr(px)"], auc_thresholds).items()
+                }
+            )
+            for th in acc_thresholds:
+                out[f"{prefix}MatchAcc@{th}px_mean"] = (
+                    float(np.mean(metrics[f"MatchAcc@{th}px"]))
+                    if metrics[f"MatchAcc@{th}px"]
+                    else float("nan")
+                )
+            return out
 
         summaries = {
             "CornerErr_mean(px)": mean_finite(overall["CornerErr(px)"]),
             "Herr_mean": mean_finite(overall["Herr"]),
             "Matches_mean": float(np.mean(overall["#Matches"])) if overall["#Matches"] else float("nan"),
             "Inliers_mean": float(np.mean(overall["#Inliers"])) if overall["#Inliers"] else float("nan"),
-            "ValTestSameSet": 1.0,
+            "RANSACSuccess_mean": float(np.mean(overall["RANSACSuccess"])) if overall["RANSACSuccess"] else float("nan"),
+            "ValTestSameSet": float(bool(conf.get("val_test_same_set", False))),
+            "num_pairs": float(len(overall["CornerErr(px)"])),
         }
         summaries.update({f"AUC_{k}": v for k, v in _error_auc(overall["CornerErr(px)"], auc_thresholds).items()})
         for t in acc_thresholds:
             summaries[f"MatchAcc@{t}px_mean"] = float(np.mean(overall[f"MatchAcc@{t}px"]))
         for scene, metrics in per_scene.items():
-            summaries[f"{scene}/CornerErr_mean(px)"] = mean_finite(metrics["CornerErr(px)"])
-            summaries[f"{scene}/Herr_mean"] = mean_finite(metrics["Herr"])
-            for t in acc_thresholds:
-                summaries[f"{scene}/MatchAcc@{t}px_mean"] = float(np.mean(metrics[f"MatchAcc@{t}px"]))
+            summaries.update(add_metric_summary(f"scene/{scene}/", metrics))
+        for group_name, group_values in per_group.items():
+            for group_value, metrics in group_values.items():
+                summaries.update(add_metric_summary(f"{group_name}/{group_value}/", metrics))
 
         return summaries, {}, dict(overall)
-

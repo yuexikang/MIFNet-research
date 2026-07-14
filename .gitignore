@@ -3,5 +3,10 @@ __pycache__/
 third_party/dift/diffusion_weight
 checkpoints/*.tar
 checkpoints/*.pth
-data/
-outputs/
+
+
+
+outputs/training/**/visualizations
+outputs/training/**/training/
+outputs/training/**/*.tar
+outputs/training/**/wandb/files/media/images/visualizations

@@ -1,6 +1,7 @@
 from diffusers import StableDiffusionPipeline
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 import matplotlib.pyplot as plt
 import numpy as np
 from typing import Any, Callable, Dict, List, Optional, Union
@@ -192,14 +193,15 @@ class OneStepSDPipeline(StableDiffusionPipeline):
 
 class SDFeaturizer:
     #def __init__(self, sd_id='stabilityai/stable-diffusion-2-1', null_prompt=''):
-    def __init__(self, sd_id=sd_model_dir, null_prompt=''):
+    def __init__(self, sd_id=sd_model_dir, null_prompt='', attention_slicing=True):
         unet = MyUNet2DConditionModel.from_pretrained(sd_id, subfolder="unet")
         onestep_pipe = OneStepSDPipeline.from_pretrained(sd_id, unet=unet, safety_checker=None)
         onestep_pipe.vae.decoder = None
         onestep_pipe.scheduler = DDIMScheduler.from_pretrained(sd_id, subfolder="scheduler")
         gc.collect()
         onestep_pipe = onestep_pipe.to("cuda")
-        onestep_pipe.enable_attention_slicing()
+        if attention_slicing:
+            onestep_pipe.enable_attention_slicing()
         onestep_pipe.enable_xformers_memory_efficient_attention()
         null_prompt_embeds = onestep_pipe._encode_prompt(
             prompt=null_prompt,
@@ -249,9 +251,15 @@ class SDFeaturizer:
 
 
 class SDFeaturizer4Eval(SDFeaturizer):
-    def __init__(self, sd_id=sd_model_dir, null_prompt='', cat_list=[]):
+    def __init__(
+        self,
+        sd_id=sd_model_dir,
+        null_prompt='',
+        cat_list=[],
+        attention_slicing=True,
+    ):
     # def __init__(self, sd_id='stabilityai/stable-diffusion-2-1', null_prompt='', cat_list=[]):
-        super().__init__(sd_id, null_prompt)
+        super().__init__(sd_id, null_prompt, attention_slicing=attention_slicing)
         with torch.no_grad():
             cat2prompt_embeds = {}
             for cat in cat_list:
@@ -300,3 +308,54 @@ class SDFeaturizer4Eval(SDFeaturizer):
         unet_ft = unet_ft.mean(0, keepdim=True) # 1,c,h,w
         
         return unet_ft
+
+    @torch.no_grad()
+    def forward_batch(
+        self,
+        images,
+        category=None,
+        img_size=(768, 768),
+        t=261,
+        up_ft_index=1,
+        ensemble_size=8,
+    ):
+        """Extract DIFT maps for a tensor batch without PIL/CPU round trips.
+
+        ``images`` is FloatTensor [B,3,H,W] in [0,1].  Each image keeps its
+        own min/max normalization and is repeated ``ensemble_size`` times,
+        matching the previous per-image behavior while allowing the U-Net to
+        run a larger GPU batch.
+        """
+        if images.ndim != 4:
+            raise ValueError(f"Expected [B,C,H,W] images, got {tuple(images.shape)}")
+        if img_size is not None and tuple(images.shape[-2:]) != tuple(img_size):
+            images = F.interpolate(
+                images, size=img_size, mode="bilinear", align_corners=False
+            )
+
+        # The legacy PIL path quantized every image independently to uint8.
+        flat = images.flatten(1)
+        mins = flat.min(dim=1).values[:, None, None, None]
+        maxs = flat.max(dim=1).values[:, None, None, None]
+        images = (images - mins) / (maxs - mins).clamp_min(1e-6)
+        images = (images * 255).to(torch.uint8).to(torch.float32) / 255.0
+        images = (images - 0.5) * 2.0
+
+        batch_size = images.shape[0]
+        images = images.repeat_interleave(ensemble_size, dim=0).to("cuda")
+        if category in self.cat2prompt_embeds:
+            prompt_embeds = self.cat2prompt_embeds[category]
+        else:
+            prompt_embeds = self.null_prompt_embeds
+        prompt_embeds = prompt_embeds.repeat(batch_size * ensemble_size, 1, 1).to(
+            "cuda"
+        )
+
+        unet_ft_all = self.pipe(
+            img_tensor=images,
+            t=t,
+            up_ft_indices=[up_ft_index],
+            prompt_embeds=prompt_embeds,
+        )
+        features = unet_ft_all["up_ft"][up_ft_index]
+        return features.unflatten(0, (batch_size, ensemble_size)).mean(1)

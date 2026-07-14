@@ -398,16 +398,29 @@ def training(rank, conf, output_dir, args):
         checkpoint = torch.load(str(ckpt_path), map_location="cpu")
         if isinstance(checkpoint, dict) and "model" in checkpoint:
             checkpoint = checkpoint["model"]
-        
-        for i in range(9):
-                pattern = f"self_attn.{i}", f"matcher.transformers.{i}.self_attn"
-                checkpoint = {k.replace(*pattern): v for k, v in checkpoint.items()}
-                pattern = f"cross_attn.{i}", f"matcher.transformers.{i}.cross_attn"
-                checkpoint = {k.replace(*pattern): v for k, v in checkpoint.items()}
-                pattern = f"log_assignment.{i}", f"matcher.log_assignment.{i}"
-                checkpoint = {k.replace(*pattern): v for k, v in checkpoint.items()}
-                pattern = f"token_confidence.{i}", f"matcher.token_confidence.{i}"
-                checkpoint = {k.replace(*pattern): v for k, v in checkpoint.items()}
+
+        # Only rename legacy SuperPoint-LightGlue keys. Full MIFNet checkpoints
+        # already use the current "matcher.*" prefixes and must be left intact.
+        renamed = {}
+        for key, value in checkpoint.items():
+            new_key = key
+            if key.startswith("posenc."):
+                new_key = "matcher." + key
+            for i in range(9):
+                legacy_prefixes = (
+                    (f"self_attn.{i}.", f"matcher.transformers.{i}.self_attn."),
+                    (f"cross_attn.{i}.", f"matcher.transformers.{i}.cross_attn."),
+                    (f"log_assignment.{i}.", f"matcher.log_assignment.{i}."),
+                    (f"token_confidence.{i}.", f"matcher.token_confidence.{i}."),
+                )
+                for old_prefix, new_prefix in legacy_prefixes:
+                    if key.startswith(old_prefix):
+                        new_key = new_prefix + key[len(old_prefix):]
+                        break
+                if new_key != key:
+                    break
+            renamed[new_key] = value
+        checkpoint = renamed
         
         keys_a = set(model.state_dict().keys())
         keys_b = set(checkpoint.keys())
